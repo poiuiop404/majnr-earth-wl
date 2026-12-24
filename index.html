@@ -9,7 +9,10 @@
   <style>
     :root {
       --bg: #050505;
-      --card: rgba(12, 12, 12, 0.52);
+      --card: rgba(12, 12, 12, 0.56);
+      --modal-bg: rgba(12, 12, 12, 0.96);
+      --surface-soft: rgba(18, 18, 18, 0.9);
+      --input-bg: rgba(10, 10, 10, 0.9);
       --border: #facc15;
       --border-dim: rgba(250, 204, 21, 0.45);
       --text: #fefce8;
@@ -17,8 +20,26 @@
       --accent: #facc15;
       --accent-hover: #eab308;
       --danger: #ef4444;
-      --warn: #eab308;
+      --overlay-radial: radial-gradient(circle at center, transparent 42%, rgba(5, 5, 5, 0.72) 85%, var(--bg) 100%);
+      --logo-opacity: 0.92;
     }
+
+    body[data-theme="light"] {
+      --bg: #f6f3e7;
+      --card: rgba(255, 253, 246, 0.82);
+      --modal-bg: rgba(255, 253, 246, 0.98);
+      --surface-soft: rgba(244, 239, 220, 0.95);
+      --input-bg: rgba(255, 255, 255, 0.94);
+      --border: #ca8a04;
+      --border-dim: rgba(161, 98, 7, 0.35);
+      --text: #18181b;
+      --muted: #52525b;
+      --accent: #eab308;
+      --accent-hover: #ca8a04;
+      --overlay-radial: radial-gradient(circle at center, rgba(246, 243, 231, 0.25) 42%, rgba(246, 243, 231, 0.78) 85%, var(--bg) 100%);
+      --logo-opacity: 0.28;
+    }
+
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       position: relative;
@@ -32,6 +53,7 @@
       color: var(--text);
       background-color: var(--bg);
       overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     body::before {
@@ -44,7 +66,7 @@
       background-size: min(1080px, 98vw) auto;
       background-position: center;
       background-repeat: no-repeat;
-      opacity: 0.92;
+      opacity: var(--logo-opacity);
       -webkit-mask-image: radial-gradient(circle at center, #000 52%, rgba(0,0,0,0.45) 78%, transparent 100%);
       mask-image: radial-gradient(circle at center, #000 52%, rgba(0,0,0,0.45) 78%, transparent 100%);
     }
@@ -55,7 +77,7 @@
       inset: 0;
       z-index: -1;
       pointer-events: none;
-      background: radial-gradient(circle at center, transparent 42%, rgba(5, 5, 5, 0.72) 85%, var(--bg) 100%);
+      background: var(--overlay-radial);
     }
 
     .container { width: 100%; max-width: 740px; }
@@ -75,7 +97,7 @@
       margin-bottom: 18px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: rgba(10, 10, 10, 0.88);
+      background: var(--input-bg);
     }
     .welcome-box h1 {
       margin: 0;
@@ -89,7 +111,7 @@
       padding: 10px;
       border-radius: 8px;
       border: 1px solid var(--border-dim);
-      background: rgba(10, 10, 10, 0.82);
+      background: var(--input-bg);
       color: var(--muted);
       cursor: pointer;
       font-weight: 600;
@@ -99,19 +121,40 @@
       color: #000;
       border-color: var(--accent);
     }
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .seg-btn {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-dim);
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--accent);
+      color: #000;
+      border-color: var(--border);
+    }
     label {
       display: block;
       font-size: 0.9rem;
       margin: 12px 0 4px;
-      color: #fde047;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+      color: var(--border);
+      font-weight: 600;
     }
     input, select, textarea {
       width: 100%;
       padding: 10px 12px;
       border-radius: 8px;
       border: 1px solid var(--border-dim);
-      background: rgba(10, 10, 10, 0.9);
+      background: var(--input-bg);
       color: var(--text);
       font-size: 0.95rem;
     }
@@ -126,7 +169,7 @@
       height: 44px;
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: rgba(10, 10, 10, 0.9);
+      background: var(--input-bg);
       image-rendering: pixelated;
       flex-shrink: 0;
     }
@@ -137,7 +180,7 @@
       right: 8px;
       top: 50%;
       transform: translateY(-50%);
-      background: #18181b;
+      background: var(--surface-soft);
       color: var(--border);
       border: 1px solid var(--border-dim);
       border-radius: 6px;
@@ -146,7 +189,6 @@
       font-size: 0.8rem;
       font-weight: 600;
     }
-    .peek-btn:hover { background: #27272a; }
     .btn {
       width: 100%;
       margin-top: 16px;
@@ -160,61 +202,73 @@
       cursor: pointer;
     }
     .btn:hover { background: var(--accent-hover); }
-    .btn-secondary { background: rgba(10, 10, 10, 0.88); color: var(--border); border: 1px solid var(--border-dim); }
+    .btn-secondary { background: var(--input-bg); color: var(--border); border: 1px solid var(--border-dim); }
     .btn-secondary:hover { background: rgba(250, 204, 21, 0.18); }
     .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
     .btn-sm { width: auto; margin-top: 0; padding: 6px 12px; font-size: 0.85rem; }
-    .icon-btn {
-      width: 34px;
-      height: 34px;
-      padding: 0;
+    .fab-gear {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 40;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--modal-bg);
+      color: var(--border);
+      font-size: 1.3rem;
+      line-height: 1;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.05rem;
-      line-height: 1;
-      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.22);
+      backdrop-filter: blur(5px);
     }
+    .fab-gear:hover { background: rgba(250, 204, 21, 0.18); }
     .msg { margin-top: 12px; font-size: 0.9rem; padding: 10px; border-radius: 8px; display: none; }
-    .msg.error { display: block; background: rgba(239,68,68,0.25); color: #fca5a5; border: 1px solid rgba(239,68,68,0.5); }
-    .msg.success { display: block; background: rgba(34,197,94,0.25); color: #86efac; border: 1px solid rgba(34,197,94,0.5); }
+    .msg.error { display: block; background: rgba(239,68,68,0.2); color: #ef4444; border: 1px solid rgba(239,68,68,0.5); }
+    .msg.success { display: block; background: rgba(34,197,94,0.2); color: #16a34a; border: 1px solid rgba(34,197,94,0.5); }
+    body:not([data-theme="light"]) .msg.error { color: #fca5a5; }
+    body:not([data-theme="light"]) .msg.success { color: #86efac; }
     .hidden { display: none !important; }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
-    .badge-pending { background: rgba(234,179,8,0.25); color: #fde047; border: 1px solid rgba(234,179,8,0.45); }
-    .badge-approved { background: rgba(34,197,94,0.25); color: #86efac; border: 1px solid rgba(34,197,94,0.45); }
-    .badge-rejected { background: rgba(239,68,68,0.25); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
-    .app-item { border: 1px solid var(--border-dim); border-radius: 10px; padding: 14px; margin-top: 12px; background: rgba(10, 10, 10, 0.88); }
+    .badge-pending { background: rgba(234,179,8,0.22); color: var(--border); border: 1px solid var(--border-dim); }
+    .badge-approved { background: rgba(34,197,94,0.22); color: #16a34a; border: 1px solid rgba(34,197,94,0.5); }
+    .badge-rejected { background: rgba(239,68,68,0.22); color: #dc2626; border: 1px solid rgba(239,68,68,0.5); }
+    body:not([data-theme="light"]) .badge-approved { color: #86efac; }
+    body:not([data-theme="light"]) .badge-rejected { color: #fca5a5; }
+    .app-item { border: 1px solid var(--border-dim); border-radius: 10px; padding: 14px; margin-top: 12px; background: var(--input-bg); }
     .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .link-btn {
       background: none;
       border: none;
-      color: #fde047;
+      color: var(--border);
       cursor: pointer;
       padding: 0;
       margin-top: 10px;
       font-size: 0.9rem;
       text-decoration: underline;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
     }
     .info-box {
       margin-top: 14px;
       padding: 14px;
       border-radius: 10px;
-      background: rgba(10, 10, 10, 0.9);
+      background: var(--surface-soft);
       border: 1px solid rgba(34,197,94,0.55);
     }
-    .info-box a { color: #fde047; font-weight: 600; }
+    .info-box a { color: var(--border); font-weight: 600; }
     .closed-box {
       padding: 14px;
       border-radius: 10px;
-      background: rgba(234,179,8,0.12);
+      background: rgba(234,179,8,0.14);
       border: 1px solid var(--border-dim);
-      color: #fde047;
+      color: var(--text);
     }
     .divider { border: 0; border-top: 1px solid var(--border-dim); margin: 20px 0; }
 
-    /* Modal pre profil a zmenu hesla */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -229,7 +283,7 @@
     .modal-card {
       width: 100%;
       max-width: 520px;
-      background: rgba(12, 12, 12, 0.96);
+      background: var(--modal-bg);
       border: 2px solid var(--border);
       border-radius: 14px;
       padding: 20px;
@@ -247,7 +301,7 @@
       padding: 10px 12px;
       border-radius: 8px;
       border: 1px solid var(--border-dim);
-      background: rgba(18, 18, 18, 0.9);
+      background: var(--surface-soft);
     }
     .profile-field small {
       display: block;
@@ -262,170 +316,160 @@
   </style>
 </head>
 <body>
+  <button id="settings-modal-btn" class="fab-gear hidden" type="button" title="Settings" aria-label="Settings">⚙</button>
+
   <div class="container">
     <div id="auth-section" class="card">
       <div class="welcome-box">
-        <h1>Vitajte na Majnr Earth</h1>
+        <h1 data-i18n="welcome">Vitajte na Majnr Earth</h1>
       </div>
 
       <div class="tabs">
-        <button id="tab-login" class="tab-btn active" type="button">Prihlásenie</button>
-        <button id="tab-signup" class="tab-btn" type="button">Registrácia</button>
+        <button id="tab-login" class="tab-btn active" type="button" data-i18n="login">Prihlásenie</button>
+        <button id="tab-signup" class="tab-btn" type="button" data-i18n="signup">Registrácia</button>
       </div>
 
       <form id="auth-form">
-        <label for="email">E-mail</label>
+        <label for="email" data-i18n="email">E-mail</label>
         <input id="email" type="email" required placeholder="tvoj@email.sk" />
 
         <div id="password-group">
-          <label for="password">Heslo</label>
+          <label for="password" data-i18n="password">Heslo</label>
           <div class="pw-wrap">
             <input id="password" type="password" required minlength="6" placeholder="Minimálne 6 znakov" />
-            <button type="button" class="peek-btn" aria-pressed="false" aria-label="Show password" onclick="togglePw('password', this)">Show</button>
+            <button type="button" class="peek-btn" aria-pressed="false" onclick="togglePw('password', this)">Show</button>
           </div>
         </div>
 
         <button id="auth-submit" class="btn" type="submit">Prihlásiť sa</button>
       </form>
 
-      <button id="forgot-btn" class="link-btn" type="button">Zabudol si heslo? Obnoviť cez e-mail</button>
+      <button id="forgot-btn" class="link-btn" type="button" data-i18n="forgot">Zabudol si heslo? Obnoviť cez e-mail</button>
       <div id="auth-msg" class="msg"></div>
     </div>
 
     <div id="reset-section" class="card hidden">
       <div class="welcome-box">
-        <h1>Vitajte na Majnr Earth</h1>
+        <h1 data-i18n="welcome">Vitajte na Majnr Earth</h1>
       </div>
-      <h2 style="margin-top:0;">Nastav si nové heslo</h2>
+      <h2 style="margin-top:0;" data-i18n="setNewPw">Nastav si nové heslo</h2>
       <form id="reset-form">
-        <label for="new-password">Nové heslo</label>
+        <label for="new-password" data-i18n="newPw">Nové heslo</label>
         <div class="pw-wrap">
           <input id="new-password" type="password" required minlength="6" placeholder="Minimálne 6 znakov" />
-          <button type="button" class="peek-btn" aria-pressed="false" aria-label="Show password" onclick="togglePw('new-password', this)">Show</button>
+          <button type="button" class="peek-btn" aria-pressed="false" onclick="togglePw('new-password', this)">Show</button>
         </div>
-        <button class="btn" type="submit">Uložiť nové heslo</button>
+        <button class="btn" type="submit" data-i18n="saveNewPw">Uložiť nové heslo</button>
       </form>
       <div id="reset-msg" class="msg"></div>
     </div>
 
     <div id="app-section" class="hidden">
-      <div class="card">
-        <div class="row">
-          <div>
-            <strong>Prihlásený ako:</strong> <span id="user-email"></span>
-          </div>
-          <div class="row" style="gap:8px;">
-            <button id="settings-modal-btn" class="btn btn-secondary icon-btn" type="button" title="Profil a nastavenia" aria-label="Profil a nastavenia">⚙</button>
-            <button id="logout-btn" class="btn btn-secondary btn-sm" type="button">Odhlásiť sa</button>
-          </div>
-        </div>
-      </div>
-
       <div id="my-status-card" class="card hidden">
         <div class="row">
           <div class="row" style="gap:10px;">
             <img id="my-mc-head" class="mc-head" src="https://minotar.net/helm/Steve/64" alt="MC hlava" />
-            <h3 style="margin:0;">Stav tvojej WL žiadosti</h3>
+            <h3 style="margin:0;" data-i18n="myWlStatus">Stav tvojej WL žiadosti</h3>
           </div>
           <span id="my-status-badge" class="badge"></span>
         </div>
         <p id="my-status-details" style="color:var(--muted); margin-bottom:0;"></p>
 
         <div id="approved-info" class="info-box hidden">
-          <p style="margin:0 0 8px;"><strong>Gratulujeme! Si prijatý na server Majnr Earth.</strong></p>
-          <p style="margin:4px 0;"><strong>Štát:</strong> <span id="display-country">Výber štátov je momentálne uzatvorený</span></p>
-          <p style="margin:4px 0;"><strong>IP adresa servera:</strong> <span id="display-ip">Zatiaľ nebolo zadané</span></p>
-          <p style="margin:4px 0;"><strong>Modpack:</strong> <span id="display-modpack">Zatiaľ nebolo zadané</span></p>
+          <p style="margin:0 0 8px;"><strong data-i18n="congrats">Gratulujeme! Si prijatý na server Majnr Earth.</strong></p>
+          <p style="margin:4px 0;"><strong data-i18n="countryLabel">Štát:</strong> <span id="display-country"></span></p>
+          <p style="margin:4px 0;"><strong data-i18n="ipLabel">IP adresa servera:</strong> <span id="display-ip"></span></p>
+          <p style="margin:4px 0;"><strong data-i18n="modpackLabel">Modpack:</strong> <span id="display-modpack"></span></p>
         </div>
       </div>
 
       <div id="wl-submitted-card" class="card hidden">
-        <h2 style="margin-top:0;">Žiadosť o Whitelist</h2>
-        <div class="closed-box">
+        <h2 style="margin-top:0;" data-i18n="wlTitle">Žiadosť o Whitelist</h2>
+        <div class="closed-box" data-i18n="wlAlreadySubmitted">
           <strong>Žiadosť už bola podaná</strong> – na jeden účet je povolená iba jedna WL žiadosť (aj pri zamietnutí).
         </div>
       </div>
 
       <div id="wl-closed-card" class="card hidden">
-        <h2 style="margin-top:0;">Žiadosť o Whitelist</h2>
-        <div class="closed-box">
+        <h2 style="margin-top:0;" data-i18n="wlTitle">Žiadosť o Whitelist</h2>
+        <div class="closed-box" data-i18n="wlClosedBox">
           <strong>Uzatvorené</strong> – prihlasovanie na whitelist je momentálne zatvorené.
         </div>
       </div>
 
       <div id="wl-form-card" class="card">
-        <h2 style="margin-top:0;">Žiadosť o Whitelist</h2>
+        <h2 style="margin-top:0;" data-i18n="wlTitle">Žiadosť o Whitelist</h2>
         <form id="wl-form">
           <div class="nick-row">
             <div>
-              <label for="mc_nick">Minecraft nick (originál)</label>
+              <label for="mc_nick" data-i18n="mcNick">Minecraft nick (originál)</label>
               <input id="mc_nick" required placeholder="Napr. Steve123" />
             </div>
             <img id="mc-avatar-preview" class="mc-head" src="https://minotar.net/helm/Steve/64" alt="MC hlava" />
           </div>
 
-          <label for="discord">Discord meno</label>
+          <label for="discord" data-i18n="dcNick">Discord meno</label>
           <input id="discord" required placeholder="Napr. @steve123" />
 
-          <label for="age">Vek</label>
+          <label for="age" data-i18n="age">Vek</label>
           <input id="age" type="number" min="10" max="99" required placeholder="Napr. 18" />
 
-          <label for="activity">Ako často budeš aktívny?</label>
+          <label for="activity" data-i18n="activity">Ako často budeš aktívny?</label>
           <input id="activity" required placeholder="Napr. 2-3 hodiny denne večer" />
 
-          <label for="expectations">Čo očakávaš od servera / prečo chceš prísť?</label>
+          <label for="expectations" data-i18n="expectations">Čo očakávaš od servera / prečo chceš prísť?</label>
           <textarea id="expectations" rows="3" required placeholder="Napíš krátko o sebe..."></textarea>
 
-          <button class="btn" type="submit">Odoslať WL žiadosť</button>
+          <button class="btn" type="submit" data-i18n="submitWl">Odoslať WL žiadosť</button>
         </form>
         <div id="wl-msg" class="msg"></div>
       </div>
 
       <div id="admin-section" class="card hidden">
         <div class="row">
-          <h2 style="margin:0;">Admin panel</h2>
-          <button id="refresh-admin" class="btn btn-secondary btn-sm" type="button">Obnoviť</button>
+          <h2 style="margin:0;" data-i18n="adminPanel">Admin panel</h2>
+          <button id="refresh-admin" class="btn btn-secondary btn-sm" type="button" data-i18n="refresh">Obnoviť</button>
         </div>
 
-        <h3 style="margin-bottom:4px;">Stav WL, výberu štátov a informácie pre hráčov</h3>
+        <h3 style="margin-bottom:4px;" data-i18n="serverSettingsTitle">Stav WL, výberu štátov a informácie pre hráčov</h3>
         <form id="settings-form">
-          <label for="setting-wl-open">WL prihlasovanie</label>
+          <label for="setting-wl-open" data-i18n="wlSignup">WL prihlasovanie</label>
           <select id="setting-wl-open">
             <option value="true">Otvorené (hráči môžu podávať WL)</option>
             <option value="false">Uzatvorené</option>
           </select>
 
-          <label for="setting-country-open">Výber štátov</label>
+          <label for="setting-country-open" data-i18n="countrySelect">Výber štátov</label>
           <select id="setting-country-open">
             <option value="false">Uzatvorené (zobrazí sa info o uzatvorení)</option>
             <option value="true">Otvorené (zobrazí sa pridelený štát)</option>
           </select>
 
-          <label for="setting-ip">IP adresa servera</label>
-          <input id="setting-ip" placeholder="Napr. mc.majnrearth.sk (môže byť prázdne)" />
+          <label for="setting-ip" data-i18n="ipLabel">IP adresa servera</label>
+          <input id="setting-ip" placeholder="Napr. mc.majnrearth.sk" />
 
-          <label for="setting-modpack">Odkaz na modpack (URL)</label>
-          <input id="setting-modpack" placeholder="Napr. https://... (môže byť prázdne)" />
+          <label for="setting-modpack" data-i18n="modpackUrl">Odkaz na modpack (URL)</label>
+          <input id="setting-modpack" placeholder="https://..." />
 
-          <button class="btn btn-secondary" type="submit">Uložiť nastavenia</button>
+          <button class="btn btn-secondary" type="submit" data-i18n="saveSettings">Uložiť nastavenia</button>
         </form>
         <div id="settings-msg" class="msg"></div>
 
         <hr class="divider" />
 
-        <h3 style="margin-bottom:4px;">Oprávnenie na WL</h3>
+        <h3 style="margin-bottom:4px;" data-i18n="wlPerm">Oprávnenie na WL</h3>
         <form id="add-admin-form" class="row" style="margin-top:8px;">
           <input id="new-admin-discord" type="text" required placeholder="Discord nick (napr. @kamos)" style="flex:1;" />
-          <button class="btn btn-sm" type="submit">Pridať</button>
+          <button class="btn btn-sm" type="submit" data-i18n="add">Pridať</button>
         </form>
         <div id="admin-users-list" style="margin-top:10px;"></div>
         <div id="admin-users-msg" class="msg"></div>
 
         <hr class="divider" />
 
-        <h3 style="margin-bottom:4px;">Žiadosti o Whitelist</h3>
+        <h3 style="margin-bottom:4px;" data-i18n="wlApps">Žiadosti o Whitelist</h3>
         <div class="row" style="margin-top:8px; gap:8px;">
-          <input id="admin-search" type="search" placeholder="Hľadať (nick, discord, štát, text...)" style="flex:2; min-width:200px;" />
+          <input id="admin-search" type="search" placeholder="Hľadať..." style="flex:2; min-width:200px;" />
           <select id="admin-status-filter" style="flex:1; min-width:150px;">
             <option value="all">Všetky stavy</option>
             <option value="pending">Čaká na vyjadrenie</option>
@@ -433,12 +477,12 @@
             <option value="rejected">Zamietnutý</option>
           </select>
           <select id="admin-sort" style="flex:1; min-width:170px;">
-            <option value="date_desc">Dátum zápisu (najnovšie)</option>
-            <option value="date_asc">Dátum zápisu (najstaršie)</option>
-            <option value="age_asc">Vek (od najmladších)</option>
-            <option value="age_desc">Vek (od najstarších)</option>
-            <option value="nick_asc">Abecedne (A → Z)</option>
-            <option value="nick_desc">Abecedne (Z → A)</option>
+            <option value="date_desc">Dátum (najnovšie)</option>
+            <option value="date_asc">Dátum (najstaršie)</option>
+            <option value="age_asc">Vek (najmladší)</option>
+            <option value="age_desc">Vek (najstarší)</option>
+            <option value="nick_asc">Nick (A → Z)</option>
+            <option value="nick_desc">Nick (Z → A)</option>
           </select>
         </div>
         <div id="admin-count" style="font-size:0.85rem; color:var(--muted); margin-top:8px;"></div>
@@ -447,17 +491,33 @@
     </div>
   </div>
 
-  <!-- Modál: Profil a Zmena hesla -->
+  <!-- Modál: Profil, Jazyk, Téma, Zmena hesla a Odhlásenie -->
   <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-card">
       <div class="row">
-        <h2 id="modal-title" style="margin:0;">Nastavenia účtu</h2>
-        <button id="close-modal-btn" class="btn btn-secondary btn-sm" type="button" aria-label="Zavrieť">✕</button>
+        <h2 id="modal-title" style="margin:0;" data-i18n="accountSettings">Nastavenia účtu</h2>
+        <button id="close-modal-btn" class="btn btn-secondary btn-sm" type="button" aria-label="Close">✕</button>
       </div>
 
-      <div class="tabs" style="margin-top:14px;">
-        <button id="modal-tab-profile" class="tab-btn active" type="button">Môj profil</button>
-        <button id="modal-tab-password" class="tab-btn" type="button">Zmena hesla</button>
+      <div style="margin-top:14px;">
+        <label style="margin-top:0;" data-i18n="languageLabel">Jazyk</label>
+        <div class="seg-group" id="lang-switcher">
+          <button type="button" class="seg-btn" data-lang="sk">SK</button>
+          <button type="button" class="seg-btn" data-lang="cz">CZ</button>
+          <button type="button" class="seg-btn" data-lang="en">EN</button>
+        </div>
+
+        <label data-i18n="themeLabel">Vzhľad (Auto: svetlý 07:00–19:00, tmavý večer)</label>
+        <div class="seg-group" id="theme-switcher">
+          <button type="button" class="seg-btn" data-theme="auto" data-i18n="themeAuto">Auto</button>
+          <button type="button" class="seg-btn" data-theme="dark" data-i18n="themeDark">Tmavý</button>
+          <button type="button" class="seg-btn" data-theme="light" data-i18n="themeLight">Svetlý</button>
+        </div>
+      </div>
+
+      <div class="tabs" style="margin-top:16px;">
+        <button id="modal-tab-profile" class="tab-btn active" type="button" data-i18n="myProfile">Môj profil</button>
+        <button id="modal-tab-password" class="tab-btn" type="button" data-i18n="changePw">Zmena hesla</button>
       </div>
 
       <div id="modal-panel-profile">
@@ -465,13 +525,13 @@
           <img id="profile-mc-head" class="mc-head" src="https://minotar.net/helm/Steve/64" alt="MC hlava" />
           <div>
             <div style="font-weight:700;" id="profile-email">—</div>
-            <div style="font-size:0.85rem; color:var(--muted);" id="profile-wl-state">Žiadosť ešte nebola podaná</div>
+            <div style="font-size:0.85rem; color:var(--muted);" id="profile-wl-state"></div>
           </div>
         </div>
 
         <div id="profile-app-details" class="profile-grid hidden">
           <div class="profile-field">
-            <small>Minecraft nick</small>
+            <small data-i18n="mcNickShort">Minecraft nick</small>
             <strong id="profile-mc-nick">—</strong>
           </div>
           <div class="profile-field">
@@ -479,19 +539,19 @@
             <strong id="profile-discord">—</strong>
           </div>
           <div class="profile-field">
-            <small>Vek</small>
+            <small data-i18n="age">Vek</small>
             <strong id="profile-age">—</strong>
           </div>
           <div class="profile-field">
-            <small>Aktivita</small>
+            <small data-i18n="activityShort">Aktivita</small>
             <strong id="profile-activity">—</strong>
           </div>
           <div class="profile-field full">
-            <small>Očakávania</small>
+            <small data-i18n="expectationsShort">Očakávania</small>
             <span id="profile-expectations">—</span>
           </div>
           <div class="profile-field full">
-            <small>Pridelený štát</small>
+            <small data-i18n="assignedCountry">Pridelený štát</small>
             <strong id="profile-country">—</strong>
           </div>
         </div>
@@ -499,15 +559,18 @@
 
       <div id="modal-panel-password" class="hidden">
         <form id="change-pw-form">
-          <label for="profile-new-pw">Nové heslo</label>
+          <label for="profile-new-pw" data-i18n="newPw">Nové heslo</label>
           <div class="pw-wrap">
             <input id="profile-new-pw" type="password" required minlength="6" placeholder="Minimálne 6 znakov" />
-            <button type="button" class="peek-btn" aria-pressed="false" aria-label="Show password" onclick="togglePw('profile-new-pw', this)">Show</button>
+            <button type="button" class="peek-btn" aria-pressed="false" onclick="togglePw('profile-new-pw', this)">Show</button>
           </div>
-          <button class="btn btn-secondary" type="submit">Zmeniť heslo</button>
+          <button class="btn btn-secondary" type="submit" data-i18n="changePw">Zmeniť heslo</button>
         </form>
         <div id="change-pw-msg" class="msg"></div>
       </div>
+
+      <hr class="divider" style="margin:18px 0 12px;" />
+      <button id="logout-btn" class="btn btn-danger" type="button" style="margin-top:0;" data-i18n="logout">Odhlásiť sa</button>
     </div>
   </div>
 
@@ -518,11 +581,247 @@
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    const I18N = {
+      sk: {
+        welcome: "Vitajte na Majnr Earth",
+        login: "Prihlásenie",
+        signup: "Registrácia",
+        email: "E-mail",
+        password: "Heslo",
+        forgot: "Zabudol si heslo? Obnoviť cez e-mail",
+        setNewPw: "Nastav si nové heslo",
+        newPw: "Nové heslo",
+        saveNewPw: "Uložiť nové heslo",
+        myWlStatus: "Stav tvojej WL žiadosti",
+        congrats: "Gratulujeme! Si prijatý na server Majnr Earth.",
+        countryLabel: "Štát:",
+        ipLabel: "IP adresa servera:",
+        modpackLabel: "Modpack:",
+        modpackUrl: "Odkaz na modpack (URL)",
+        wlTitle: "Žiadosť o Whitelist",
+        wlAlreadySubmitted: "<strong>Žiadosť už bola podaná</strong> – na jeden účet je povolená iba jedna WL žiadosť (aj pri zamietnutí).",
+        wlClosedBox: "<strong>Uzatvorené</strong> – prihlasovanie na whitelist je momentálne zatvorené.",
+        mcNick: "Minecraft nick (originál)",
+        mcNickShort: "Minecraft nick",
+        dcNick: "Discord meno",
+        age: "Vek",
+        activity: "Ako často budeš aktívny?",
+        activityShort: "Aktivita",
+        expectations: "Čo očakávaš od servera / prečo chceš prísť?",
+        expectationsShort: "Očakávania",
+        submitWl: "Odoslať WL žiadosť",
+        adminPanel: "Admin panel",
+        refresh: "Obnoviť",
+        serverSettingsTitle: "Stav WL, výberu štátov a informácie pre hráčov",
+        wlSignup: "WL prihlasovanie",
+        countrySelect: "Výber štátov",
+        saveSettings: "Uložiť nastavenia",
+        wlPerm: "Oprávnenie na WL",
+        add: "Pridať",
+        wlApps: "Žiadosti o Whitelist",
+        accountSettings: "Nastavenia účtu",
+        languageLabel: "Jazyk",
+        themeLabel: "Vzhľad (Auto: svetlý 07:00–19:00, tmavý večer)",
+        themeAuto: "Auto",
+        themeDark: "Tmavý",
+        themeLight: "Svetlý",
+        myProfile: "Môj profil",
+        changePw: "Zmena hesla",
+        logout: "Odhlásiť sa",
+        assignedCountry: "Pridelený štát",
+        notSubmitted: "WL žiadosť ešte nebola podaná",
+        notAssigned: "Zatiaľ nepridelený",
+        notSet: "Zatiaľ nebolo zadané",
+        countryClosed: "Výber štátov je momentálne uzatvorený",
+        downloadModpack: "Stiahnuť modpack",
+        statusPending: "Čaká na vyjadrenie",
+        statusApproved: "Prijatý (máš WL)",
+        statusRejected: "Zamietnuté"
+      },
+      cz: {
+        welcome: "Vítejte na Majnr Earth",
+        login: "Přihlášení",
+        signup: "Registrace",
+        email: "E-mail",
+        password: "Heslo",
+        forgot: "Zapomněl jsi heslo? Obnovit přes e-mail",
+        setNewPw: "Nastav si nové heslo",
+        newPw: "Nové heslo",
+        saveNewPw: "Uložit nové heslo",
+        myWlStatus: "Stav tvé WL žádosti",
+        congrats: "Gratulujeme! Jsi přijat na server Majnr Earth.",
+        countryLabel: "Stát:",
+        ipLabel: "IP adresa serveru:",
+        modpackLabel: "Modpack:",
+        modpackUrl: "Odkaz na modpack (URL)",
+        wlTitle: "Žádost o Whitelist",
+        wlAlreadySubmitted: "<strong>Žádost už byla podána</strong> – na jeden účet je povolena pouze jedna WL žádost (i při zamítnutí).",
+        wlClosedBox: "<strong>Uzavřeno</strong> – přihlašování na whitelist je momentálně zavřené.",
+        mcNick: "Minecraft nick (originál)",
+        mcNickShort: "Minecraft nick",
+        dcNick: "Discord jméno",
+        age: "Věk",
+        activity: "Jak často budeš aktivní?",
+        activityShort: "Aktivita",
+        expectations: "Co očekáváš od serveru / proč chceš přijít?",
+        expectationsShort: "Očekávání",
+        submitWl: "Odeslat WL žádost",
+        adminPanel: "Admin panel",
+        refresh: "Obnovit",
+        serverSettingsTitle: "Stav WL, výběru států a informace pro hráče",
+        wlSignup: "WL přihlašování",
+        countrySelect: "Výběr států",
+        saveSettings: "Uložit nastavení",
+        wlPerm: "Oprávnění na WL",
+        add: "Přidat",
+        wlApps: "Žádosti o Whitelist",
+        accountSettings: "Nastavení účtu",
+        languageLabel: "Jazyk",
+        themeLabel: "Vzhled (Auto: světlý 07:00–19:00, tmavý večer)",
+        themeAuto: "Auto",
+        themeDark: "Tmavý",
+        themeLight: "Světlý",
+        myProfile: "Můj profil",
+        changePw: "Změna hesla",
+        logout: "Odhlásit se",
+        assignedCountry: "Přidělený stát",
+        notSubmitted: "WL žádost ještě nebyla podána",
+        notAssigned: "Zatím nepřiděleno",
+        notSet: "Zatím nebylo zadáno",
+        countryClosed: "Výběr států je momentálně uzavřen",
+        downloadModpack: "Stáhnout modpack",
+        statusPending: "Čeká na vyjádření",
+        statusApproved: "Přijat (máš WL)",
+        statusRejected: "Zamítnuto"
+      },
+      en: {
+        welcome: "Welcome to Majnr Earth",
+        login: "Log in",
+        signup: "Sign up",
+        email: "Email",
+        password: "Password",
+        forgot: "Forgot password? Reset via email",
+        setNewPw: "Set a new password",
+        newPw: "New password",
+        saveNewPw: "Save new password",
+        myWlStatus: "Your WL application status",
+        congrats: "Congratulations! You are accepted to Majnr Earth.",
+        countryLabel: "Country:",
+        ipLabel: "Server IP:",
+        modpackLabel: "Modpack:",
+        modpackUrl: "Modpack link (URL)",
+        wlTitle: "Whitelist Application",
+        wlAlreadySubmitted: "<strong>Application already submitted</strong> – only one WL application is allowed per account (even if rejected).",
+        wlClosedBox: "<strong>Closed</strong> – whitelist applications are currently closed.",
+        mcNick: "Minecraft username (original)",
+        mcNickShort: "Minecraft username",
+        dcNick: "Discord username",
+        age: "Age",
+        activity: "How often will you be active?",
+        activityShort: "Activity",
+        expectations: "What do you expect from the server / why join?",
+        expectationsShort: "Expectations",
+        submitWl: "Submit WL application",
+        adminPanel: "Admin panel",
+        refresh: "Refresh",
+        serverSettingsTitle: "WL status, country selection & player info",
+        wlSignup: "WL applications",
+        countrySelect: "Country selection",
+        saveSettings: "Save settings",
+        wlPerm: "WL permissions",
+        add: "Add",
+        wlApps: "Whitelist Applications",
+        accountSettings: "Account settings",
+        languageLabel: "Language",
+        themeLabel: "Theme (Auto: light 07:00–19:00, dark evening)",
+        themeAuto: "Auto",
+        themeDark: "Dark",
+        themeLight: "Light",
+        myProfile: "My profile",
+        changePw: "Change password",
+        logout: "Log out",
+        assignedCountry: "Assigned country",
+        notSubmitted: "No WL application submitted yet",
+        notAssigned: "Not assigned yet",
+        notSet: "Not set yet",
+        countryClosed: "Country selection is currently closed",
+        downloadModpack: "Download modpack",
+        statusPending: "Pending review",
+        statusApproved: "Accepted (WL active)",
+        statusRejected: "Rejected"
+      }
+    };
+
+    let currentLang = localStorage.getItem("majnr_lang") || "sk";
+    if (!I18N[currentLang]) currentLang = "sk";
+
+    let themeMode = localStorage.getItem("majnr_theme") || "auto";
+    if (!["auto", "dark", "light"].includes(themeMode)) themeMode = "auto";
+
+    function resolveAutoTheme() {
+      const hour = new Date().getHours();
+      return hour >= 7 && hour < 19 ? "light" : "dark";
+    }
+
+    function applyTheme(mode) {
+      themeMode = mode;
+      localStorage.setItem("majnr_theme", mode);
+      const effective = mode === "auto" ? resolveAutoTheme() : mode;
+      if (effective === "light") {
+        document.body.setAttribute("data-theme", "light");
+      } else {
+        document.body.removeAttribute("data-theme");
+      }
+      document.querySelectorAll("#theme-switcher .seg-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.theme === mode);
+      });
+    }
+
+    function applyLanguage(lang) {
+      currentLang = I18N[lang] ? lang : "sk";
+      localStorage.setItem("majnr_lang", currentLang);
+      document.documentElement.lang = currentLang === "cz" ? "cs" : currentLang;
+      const dict = I18N[currentLang];
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.dataset.i18n;
+        if (!dict[key]) return;
+        if (key === "wlAlreadySubmitted" || key === "wlClosedBox") {
+          el.innerHTML = dict[key];
+        } else {
+          el.textContent = dict[key];
+        }
+      });
+
+      document.querySelectorAll("#lang-switcher .seg-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === currentLang);
+      });
+
+      setAuthMode(mode);
+      renderProfileModal();
+      renderApplications();
+      const uid = currentSessionUserId;
+      if (uid) loadMyApplication(uid);
+    }
+
+    document.querySelectorAll("#lang-switcher .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
+    document.querySelectorAll("#theme-switcher .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyTheme(btn.dataset.theme));
+    });
+
+    applyTheme(themeMode);
+    setInterval(() => {
+      if (themeMode === "auto") applyTheme("auto");
+    }, 60000);
+
     let mode = "login";
     let allApplications = [];
     let hasSubmittedApplication = false;
     let currentWlOpen = true;
     let currentUserEmail = "";
+    let currentSessionUserId = "";
     let latestMyApp = null;
 
     function headUrlForNick(nick) {
@@ -554,7 +853,6 @@
       el.type = isPw ? "text" : "password";
       btn.textContent = isPw ? "Hide" : "Show";
       btn.setAttribute("aria-pressed", String(isPw));
-      btn.setAttribute("aria-label", isPw ? "Hide password" : "Show password");
     }
 
     function showMsg(id, text, type) {
@@ -563,8 +861,9 @@
       el.className = "msg " + type;
     }
 
-    /* Modál logika */
     const settingsModal = document.getElementById("settings-modal");
+    const gearBtn = document.getElementById("settings-modal-btn");
+
     function setModalTab(tab) {
       const isProfile = tab === "profile";
       document.getElementById("modal-tab-profile").classList.toggle("active", isProfile);
@@ -574,31 +873,32 @@
     }
 
     function renderProfileModal() {
+      const dict = I18N[currentLang];
       document.getElementById("profile-email").textContent = currentUserEmail || "—";
       const detailsEl = document.getElementById("profile-app-details");
       const stateEl = document.getElementById("profile-wl-state");
 
       if (!latestMyApp) {
         profileHeadImg.src = DEFAULT_HEAD;
-        stateEl.textContent = "WL žiadosť ešte nebola podaná";
+        stateEl.textContent = dict.notSubmitted;
         detailsEl.classList.add("hidden");
         return;
       }
 
-      const labels = {
-        pending: "Stav: Čaká na vyjadrenie",
-        approved: "Stav: Prijatý (máš WL)",
-        rejected: "Stav: Zamietnuté"
+      const statusMap = {
+        pending: dict.statusPending,
+        approved: dict.statusApproved,
+        rejected: dict.statusRejected
       };
       profileHeadImg.src = headUrlForNick(latestMyApp.mc_nick);
-      stateEl.textContent = labels[latestMyApp.wl_status] || `Stav: ${latestMyApp.wl_status}`;
+      stateEl.textContent = statusMap[latestMyApp.wl_status] || latestMyApp.wl_status;
       detailsEl.classList.remove("hidden");
       document.getElementById("profile-mc-nick").textContent = latestMyApp.mc_nick || "—";
       document.getElementById("profile-discord").textContent = latestMyApp.discord || "—";
       document.getElementById("profile-age").textContent = latestMyApp.age ?? "—";
       document.getElementById("profile-activity").textContent = latestMyApp.activity || "—";
       document.getElementById("profile-expectations").textContent = latestMyApp.expectations || "—";
-      document.getElementById("profile-country").textContent = latestMyApp.assigned_country || "Zatiaľ nepridelený";
+      document.getElementById("profile-country").textContent = latestMyApp.assigned_country || dict.notAssigned;
     }
 
     function openSettingsModal() {
@@ -612,7 +912,7 @@
       settingsModal.classList.add("hidden");
     }
 
-    document.getElementById("settings-modal-btn").onclick = openSettingsModal;
+    gearBtn.onclick = openSettingsModal;
     document.getElementById("close-modal-btn").onclick = closeSettingsModal;
     document.getElementById("modal-tab-profile").onclick = () => setModalTab("profile");
     document.getElementById("modal-tab-password").onclick = () => setModalTab("password");
@@ -626,12 +926,13 @@
 
     function setAuthMode(newMode) {
       mode = newMode;
+      const dict = I18N[currentLang];
       document.getElementById("tab-login").classList.toggle("active", mode === "login");
       document.getElementById("tab-signup").classList.toggle("active", mode === "signup");
       document.getElementById("password-group").classList.toggle("hidden", mode === "forgot");
       document.getElementById("password").required = mode !== "forgot";
       document.getElementById("auth-submit").textContent =
-        mode === "login" ? "Prihlásiť sa" : mode === "signup" ? "Vytvoriť účet" : "Poslať odkaz na obnovu hesla";
+        mode === "login" ? dict.login : mode === "signup" ? dict.signup : dict.forgot;
       document.getElementById("auth-msg").className = "msg";
     }
 
@@ -649,17 +950,17 @@
           redirectTo: window.location.origin + window.location.pathname
         });
         if (error) return showMsg("auth-msg", error.message, "error");
-        return showMsg("auth-msg", "Odkaz na obnovenie hesla bol odoslaný na e-mail.", "success");
+        return showMsg("auth-msg", "OK", "success");
       }
 
       if (mode === "signup") {
         const { error } = await sb.auth.signUp({ email, password });
         if (error) return showMsg("auth-msg", error.message, "error");
-        return showMsg("auth-msg", "Registrácia prebehla! Ak treba, potvrď e-mail a potom sa prihlás.", "success");
+        return showMsg("auth-msg", "OK", "success");
       }
 
       const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) return showMsg("auth-msg", "Chyba prihlásenia: " + error.message, "error");
+      if (error) return showMsg("auth-msg", error.message, "error");
     });
 
     document.getElementById("reset-form").addEventListener("submit", async (e) => {
@@ -667,7 +968,7 @@
       const newPassword = document.getElementById("new-password").value;
       const { error } = await sb.auth.updateUser({ password: newPassword });
       if (error) return showMsg("reset-msg", error.message, "error");
-      showMsg("reset-msg", "Heslo bolo úspešne zmenené! Pokračuj do portálu.", "success");
+      showMsg("reset-msg", "OK", "success");
       setTimeout(() => {
         document.getElementById("reset-section").classList.add("hidden");
         loadUserUI();
@@ -679,7 +980,7 @@
       const newPassword = document.getElementById("profile-new-pw").value;
       const { error } = await sb.auth.updateUser({ password: newPassword });
       if (error) return showMsg("change-pw-msg", error.message, "error");
-      showMsg("change-pw-msg", "Heslo bolo úspešne zmenené.", "success");
+      showMsg("change-pw-msg", "OK", "success");
       e.target.reset();
     });
 
@@ -692,10 +993,7 @@
       e.preventDefault();
       const { data: { user } } = await sb.auth.getUser();
       if (!user) return;
-
-      if (hasSubmittedApplication) {
-        return showMsg("wl-msg", "Na jeden účet je povolená iba jedna WL žiadosť.", "error");
-      }
+      if (hasSubmittedApplication) return showMsg("wl-msg", I18N[currentLang].wlAlreadySubmitted.replace(/<[^>]+>/g, ""), "error");
 
       const payload = {
         user_id: user.id,
@@ -708,8 +1006,8 @@
       };
 
       const { error } = await sb.from("applications").insert(payload);
-      if (error) return showMsg("wl-msg", "Chyba pri odosielaní: " + error.message, "error");
-      showMsg("wl-msg", "WL žiadosť bola odoslaná! Čaká na vyjadrenie.", "success");
+      if (error) return showMsg("wl-msg", error.message, "error");
+      showMsg("wl-msg", "OK", "success");
       e.target.reset();
       avatarPreview.src = DEFAULT_HEAD;
       await loadMyApplication(user.id);
@@ -738,7 +1036,6 @@
       document.getElementById("setting-country-open").value = String(settings.country_selection_open);
       document.getElementById("setting-ip").value = settings.server_ip;
       document.getElementById("setting-modpack").value = settings.modpack_url;
-
       applyWlVisibility(settings.wl_open);
       return settings;
     }
@@ -749,24 +1046,16 @@
       const country_selection_open = document.getElementById("setting-country-open").value === "true";
       const server_ip = document.getElementById("setting-ip").value.trim();
       const modpack_url = document.getElementById("setting-modpack").value.trim();
-      const { error } = await sb
-        .from("settings")
-        .update({ wl_open, country_selection_open, server_ip, modpack_url })
-        .eq("id", 1);
-      if (error) return showMsg("settings-msg", "Chyba: " + error.message, "error");
-      showMsg("settings-msg", "Nastavenia boli uložené.", "success");
+      const { error } = await sb.from("settings").update({ wl_open, country_selection_open, server_ip, modpack_url }).eq("id", 1);
+      if (error) return showMsg("settings-msg", error.message, "error");
+      showMsg("settings-msg", "OK", "success");
       applyWlVisibility(wl_open);
-      const { data: { user } } = await sb.auth.getUser();
-      if (user) loadMyApplication(user.id);
+      if (currentSessionUserId) loadMyApplication(currentSessionUserId);
     });
 
     async function loadMyApplication(userId) {
-      const { data } = await sb
-        .from("applications")
-        .select("*")
-        .eq("user_id", userId)
-        .order("created_at", { ascending: false })
-        .limit(1);
+      const dict = I18N[currentLang];
+      const { data } = await sb.from("applications").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(1);
 
       const card = document.getElementById("my-status-card");
       const approvedBox = document.getElementById("approved-info");
@@ -775,12 +1064,14 @@
         latestMyApp = null;
         card.classList.add("hidden");
         applyWlVisibility(currentWlOpen);
+        renderProfileModal();
         return;
       }
 
       hasSubmittedApplication = true;
       latestMyApp = data[0];
       applyWlVisibility(currentWlOpen);
+      renderProfileModal();
 
       const app = latestMyApp;
       const wlState = app.wl_status || "pending";
@@ -789,9 +1080,9 @@
 
       const badge = document.getElementById("my-status-badge");
       const map = {
-        pending: ["Čaká na vyjadrenie", "badge-pending"],
-        approved: ["Prijatý (máš WL)", "badge-approved"],
-        rejected: ["Zamietnuté", "badge-rejected"]
+        pending: [dict.statusPending, "badge-pending"],
+        approved: [dict.statusApproved, "badge-approved"],
+        rejected: [dict.statusRejected, "badge-rejected"]
       };
       const [label, cls] = map[wlState] || [wlState, "badge-pending"];
       badge.textContent = label;
@@ -802,9 +1093,9 @@
         const s = await loadServerSettings();
         approvedBox.classList.remove("hidden");
         document.getElementById("display-country").textContent = s.country_selection_open
-          ? (app.assigned_country || "Zatiaľ nebolo pridané")
-          : "Výber štátov je momentálne uzatvorený";
-        document.getElementById("display-ip").textContent = s.server_ip || "Zatiaľ nebolo pridané";
+          ? (app.assigned_country || dict.notSet)
+          : dict.countryClosed;
+        document.getElementById("display-ip").textContent = s.server_ip || dict.notSet;
         const mpEl = document.getElementById("display-modpack");
         const safeUrl = /^https?:\/\//i.test(s.modpack_url || "") ? s.modpack_url : "";
         if (safeUrl) {
@@ -812,10 +1103,10 @@
           a.href = safeUrl;
           a.target = "_blank";
           a.rel = "noopener noreferrer";
-          a.textContent = "Stiahnuť modpack";
+          a.textContent = dict.downloadModpack;
           mpEl.replaceChildren(a);
         } else {
-          mpEl.textContent = "Zatiaľ nebolo pridané";
+          mpEl.textContent = dict.notSet;
         }
       } else {
         approvedBox.classList.add("hidden");
@@ -823,12 +1114,7 @@
     }
 
     async function checkAdminAndLoad(email) {
-      const { data: adminRow } = await sb
-        .from("admins")
-        .select("email")
-        .eq("email", email)
-        .maybeSingle();
-
+      const { data: adminRow } = await sb.from("admins").select("email").eq("email", email).maybeSingle();
       const section = document.getElementById("admin-section");
       if (!adminRow) {
         section.classList.add("hidden");
@@ -844,32 +1130,27 @@
       const { data } = await sb.from("admins").select("email, discord_nick").order("email");
       const list = document.getElementById("admin-users-list");
       if (!data) return;
-
       list.replaceChildren();
       data.forEach((a) => {
         const row = document.createElement("div");
         row.className = "row";
-        row.style.cssText =
-          "margin-top:6px; padding:6px 10px; background:rgba(10,10,10,0.88); border-radius:8px; border:1px solid var(--border-dim);";
-
+        row.style.cssText = "margin-top:6px; padding:6px 10px; background:var(--input-bg); border-radius:8px; border:1px solid var(--border-dim);";
         const span = document.createElement("span");
         span.textContent = a.discord_nick || a.email;
         row.appendChild(span);
-
         if (a.email !== "kapp.nikto@gmail.com") {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "btn btn-danger btn-sm";
-          btn.textContent = "Odobrať";
+          btn.textContent = "✕";
           btn.addEventListener("click", () => removeAdmin(a.email));
           row.appendChild(btn);
         } else {
           const badge = document.createElement("span");
           badge.className = "badge badge-approved";
-          badge.textContent = "Hlavný";
+          badge.textContent = "Admin";
           row.appendChild(badge);
         }
-
         list.appendChild(row);
       });
     }
@@ -879,21 +1160,19 @@
       const raw = document.getElementById("new-admin-discord").value.trim();
       const isEmail = raw.includes("@") && raw.includes(".");
       const normalizedDiscord = raw.startsWith("@") ? raw.toLowerCase() : `@${raw.toLowerCase()}`;
-
       const row = isEmail
         ? { email: raw.toLowerCase(), discord_nick: "" }
         : { email: `dc:${normalizedDiscord.slice(1)}@local.invalid`, discord_nick: normalizedDiscord };
-
       const { error } = await sb.from("admins").insert(row);
-      if (error) return showMsg("admin-users-msg", "Chyba: " + error.message, "error");
-      showMsg("admin-users-msg", "Oprávnenie pridané pre " + (isEmail ? raw : normalizedDiscord), "success");
+      if (error) return showMsg("admin-users-msg", error.message, "error");
+      showMsg("admin-users-msg", "OK", "success");
       e.target.reset();
       loadAdminsList();
     });
 
     async function removeAdmin(email) {
       const { error } = await sb.from("admins").delete().eq("email", email);
-      if (error) return alert("Chyba: " + error.message);
+      if (error) return alert(error.message);
       loadAdminsList();
     }
 
@@ -906,59 +1185,31 @@
         const wlState = a.wl_status || "pending";
         if (statusFilter !== "all" && wlState !== statusFilter) return false;
         if (!q) return true;
-        const hay = [
-          a.mc_nick,
-          a.discord,
-          a.activity,
-          a.expectations,
-          a.assigned_country,
-          String(a.age ?? "")
-        ]
-          .join(" ")
-          .toLowerCase();
-        return hay.includes(q);
+        return [a.mc_nick, a.discord, a.activity, a.expectations, a.assigned_country, String(a.age ?? "")]
+          .join(" ").toLowerCase().includes(q);
       });
 
       filtered.sort((a, b) => {
         switch (sortBy) {
-          case "date_asc":
-            return new Date(a.created_at) - new Date(b.created_at);
-          case "age_asc":
-            return (Number(a.age) || 0) - (Number(b.age) || 0);
-          case "age_desc":
-            return (Number(b.age) || 0) - (Number(a.age) || 0);
-          case "nick_asc":
-            return (a.mc_nick || "").localeCompare(b.mc_nick || "", "sk", { sensitivity: "base" });
-          case "nick_desc":
-            return (b.mc_nick || "").localeCompare(a.mc_nick || "", "sk", { sensitivity: "base" });
-          case "date_desc":
-          default:
-            return new Date(b.created_at) - new Date(a.created_at);
+          case "date_asc": return new Date(a.created_at) - new Date(b.created_at);
+          case "age_asc": return (Number(a.age) || 0) - (Number(b.age) || 0);
+          case "age_desc": return (Number(b.age) || 0) - (Number(a.age) || 0);
+          case "nick_asc": return (a.mc_nick || "").localeCompare(b.mc_nick || "", "sk", { sensitivity: "base" });
+          case "nick_desc": return (b.mc_nick || "").localeCompare(a.mc_nick || "", "sk", { sensitivity: "base" });
+          default: return new Date(b.created_at) - new Date(a.created_at);
         }
       });
-
       return filtered;
     }
 
     function renderApplications() {
       const list = document.getElementById("admin-list");
       const countEl = document.getElementById("admin-count");
+      if (!list) return;
       const rows = getFilteredAndSortedApplications();
-
       list.replaceChildren();
-      if (countEl) {
-        countEl.textContent = `Zobrazené: ${rows.length} / ${allApplications.length}`;
-      }
-
-      if (rows.length === 0) {
-        const p = document.createElement("p");
-        p.style.color = "var(--muted)";
-        p.textContent = allApplications.length === 0
-          ? "Zatiaľ žiadne WL žiadosti."
-          : "Žiadna žiadosť nezodpovedá filtru.";
-        list.appendChild(p);
-        return;
-      }
+      if (countEl) countEl.textContent = `${rows.length} / ${allApplications.length}`;
+      if (rows.length === 0) return;
 
       rows.forEach((a) => {
         const wlState = a.wl_status || "pending";
@@ -967,17 +1218,14 @@
 
         const topRow = document.createElement("div");
         topRow.className = "row";
-
         const left = document.createElement("div");
         left.className = "row";
         left.style.gap = "10px";
-
         const head = document.createElement("img");
         head.className = "mc-head";
         head.src = headUrlForNick(a.mc_nick);
         head.alt = a.mc_nick;
         bindHeadFallback(head);
-
         const title = document.createElement("strong");
         title.textContent = a.mc_nick;
         left.append(head, title);
@@ -985,43 +1233,34 @@
         const badge = document.createElement("span");
         badge.className = `badge badge-${wlState}`;
         badge.textContent = wlState;
-
         topRow.append(left, badge);
 
-        const dateStr = a.created_at ? new Date(a.created_at).toLocaleString("sk-SK") : "—";
+        const dateStr = a.created_at ? new Date(a.created_at).toLocaleString() : "—";
         const meta = document.createElement("div");
         meta.style.cssText = "font-size:0.88rem; color:var(--muted); margin-top:8px;";
-        const line1 = document.createTextNode(
-          `Zapísané: ${dateStr} | Discord: ${a.discord} | Vek: ${a.age} | Aktivita: ${a.activity}`
+        meta.append(
+          document.createTextNode(`${dateStr} | ${a.discord} | ${a.age} | ${a.activity}`),
+          document.createElement("br"),
+          document.createTextNode(a.expectations)
         );
-        const br1 = document.createElement("br");
-        const line2 = document.createTextNode(`Očakávania: ${a.expectations}`);
-        meta.append(line1, br1, line2);
 
         const countryInput = document.createElement("input");
-        countryInput.placeholder = "Pridelený štát (zobrazí sa po otvorení výberu štátov)";
+        countryInput.placeholder = I18N[currentLang].assignedCountry;
         countryInput.value = a.assigned_country || "";
         countryInput.style.marginTop = "10px";
 
         const actions = document.createElement("div");
         actions.className = "actions";
-
         const btnApprove = document.createElement("button");
-        btnApprove.type = "button";
-        btnApprove.className = "btn btn-sm";
-        btnApprove.textContent = "Prijať (povoliť WL)";
+        btnApprove.type = "button"; btnApprove.className = "btn btn-sm"; btnApprove.textContent = "✓ WL";
         btnApprove.addEventListener("click", () => updateStatus(a.id, "approved", countryInput.value.trim()));
 
         const btnReject = document.createElement("button");
-        btnReject.type = "button";
-        btnReject.className = "btn btn-danger btn-sm";
-        btnReject.textContent = "Zamietnuť";
+        btnReject.type = "button"; btnReject.className = "btn btn-danger btn-sm"; btnReject.textContent = "✕";
         btnReject.addEventListener("click", () => updateStatus(a.id, "rejected", countryInput.value.trim()));
 
         const btnPending = document.createElement("button");
-        btnPending.type = "button";
-        btnPending.className = "btn btn-secondary btn-sm";
-        btnPending.textContent = "Vrátiť na čakanie";
+        btnPending.type = "button"; btnPending.className = "btn btn-secondary btn-sm"; btnPending.textContent = "⏳";
         btnPending.addEventListener("click", () => updateStatus(a.id, "pending", countryInput.value.trim()));
 
         actions.append(btnApprove, btnReject, btnPending);
@@ -1031,42 +1270,23 @@
     }
 
     async function loadAllApplications() {
-      const { data, error } = await sb
-        .from("applications")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      const list = document.getElementById("admin-list");
-      if (error) {
-        list.replaceChildren();
-        const p = document.createElement("p");
-        p.style.color = "#fca5a5";
-        p.textContent = "Chyba: " + error.message;
-        list.appendChild(p);
-        return;
-      }
-
+      const { data, error } = await sb.from("applications").select("*").order("created_at", { ascending: false });
+      if (error) return;
       allApplications = data || [];
       renderApplications();
     }
 
     async function updateStatus(id, wl_status, assigned_country) {
-      const { error } = await sb
-        .from("applications")
-        .update({ wl_status, assigned_country })
-        .eq("id", id);
-      if (error) alert("Chyba: " + error.message);
+      const { error } = await sb.from("applications").update({ wl_status, assigned_country }).eq("id", id);
+      if (error) alert(error.message);
       else loadAllApplications();
     }
 
     document.getElementById("admin-search").addEventListener("input", renderApplications);
     document.getElementById("admin-status-filter").addEventListener("change", renderApplications);
     document.getElementById("admin-sort").addEventListener("change", renderApplications);
-
     document.getElementById("refresh-admin").onclick = () => {
-      loadServerSettings();
-      loadAdminsList();
-      loadAllApplications();
+      loadServerSettings(); loadAdminsList(); loadAllApplications();
     };
 
     async function loadUserUI() {
@@ -1076,20 +1296,25 @@
         hasSubmittedApplication = false;
         latestMyApp = null;
         currentUserEmail = "";
+        currentSessionUserId = "";
+        gearBtn.classList.add("hidden");
         document.getElementById("auth-section").classList.remove("hidden");
         document.getElementById("app-section").classList.add("hidden");
+        renderProfileModal();
         return;
       }
       currentUserEmail = session.user.email || "";
+      currentSessionUserId = session.user.id;
+      gearBtn.classList.remove("hidden");
       document.getElementById("auth-section").classList.add("hidden");
       document.getElementById("app-section").classList.remove("hidden");
-      document.getElementById("user-email").textContent = currentUserEmail;
       await loadMyApplication(session.user.id);
       await checkAdminAndLoad(currentUserEmail);
     }
 
     sb.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY") {
+        gearBtn.classList.add("hidden");
         document.getElementById("auth-section").classList.add("hidden");
         document.getElementById("app-section").classList.add("hidden");
         document.getElementById("reset-section").classList.remove("hidden");
@@ -1098,6 +1323,7 @@
       }
     });
 
+    applyLanguage(currentLang);
     loadUserUI();
   </script>
 </body>
