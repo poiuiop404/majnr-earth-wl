@@ -1,566 +1,459 @@
 <!DOCTYPE html>
 <html lang="sk">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Majnr Earth – Whitelist & Štáty</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #07090c;
-      --surface: #0e131a;
-      --box: #090d12;
-      --text: #f3f6f9;
-      --muted: #b4c0cc;
-      --border: rgba(212, 162, 76, 0.34);
-      --input-border: rgba(148, 163, 184, 0.35);
-      --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --accent-contrast: #04131c;
-      --gold: #d4a24c;
-      --earth: #4ade80;
-      --sec: #222d3a;
-      --sec-hover: #303f50;
+      --bg: #0b1120;
+      --card: #131c31;
+      --border: #243049;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --danger: #ef4444;
+      --warn: #eab308;
     }
-
-    * { box-sizing: border-box; }
-
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
       background: var(--bg);
       color: var(--text);
-      margin: 0;
-      padding: 24px;
       min-height: 100vh;
-      position: relative;
-      overflow-x: hidden;
-    }
-
-    .bg-logo-wrap {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      overflow: hidden;
+      padding: 24px 16px;
     }
-
-    .bg-logo-img {
-      width: min(78vw, 820px);
-      height: auto;
-      object-fit: contain;
-      filter: blur(11px) saturate(1.15);
-      opacity: 0.22;
-      transform: scale(1.06);
-    }
-
-    .bg-glow {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.16), transparent 46%),
-        radial-gradient(circle at 80% 20%, rgba(212, 162, 76, 0.16), transparent 48%),
-        radial-gradient(circle at 50% 90%, rgba(74, 222, 128, 0.12), transparent 52%);
-    }
-
-    .container {
-      position: relative;
-      z-index: 2;
-      max-width: 860px;
-      margin: 0 auto;
-      background: rgba(14, 19, 26, 0.96);
+    .container { width: 100%; max-width: 720px; }
+    .header { text-align: center; margin-bottom: 24px; }
+    .header img { width: 72px; height: 72px; border-radius: 16px; object-fit: cover; margin-bottom: 10px; border: 1px solid var(--border); }
+    .header h1 { margin: 0; font-size: 1.75rem; }
+    .header p { margin: 6px 0 0; color: var(--muted); }
+    .card {
+      background: var(--card);
       border: 1px solid var(--border);
-      padding: 24px;
       border-radius: 14px;
-      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
-    }
-
-    h1 { margin: 0; color: var(--gold); font-size: 1.75rem; }
-    .subtitle { margin: 4px 0 16px; color: var(--muted); font-size: 0.9rem; }
-
-    .box {
-      background: var(--box);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
+      padding: 22px;
       margin-bottom: 18px;
     }
-
-    label { display: block; margin-top: 12px; font-weight: 600; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab-btn.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
+    label { display: block; font-size: 0.9rem; margin: 12px 0 4px; color: var(--muted); }
     input, select, textarea {
       width: 100%;
       padding: 10px 12px;
-      margin-top: 6px;
       border-radius: 8px;
-      border: 1px solid var(--input-border);
-      background: var(--box);
+      border: 1px solid var(--border);
+      background: #0f172a;
       color: var(--text);
-      font-family: inherit;
+      font-size: 0.95rem;
     }
-
-    textarea { min-height: 84px; resize: vertical; }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-
-    .auth-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-      background: var(--surface);
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-
-    .auth-tab {
-      flex: 1;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .auth-tab.active {
-      background: var(--gold);
-      color: #12100a;
-    }
-
-    .password-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-top: 6px;
-    }
-
-    .password-row input { margin-top: 0; flex: 1; }
-
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 48px; }
     .peek-btn {
-      width: 44px;
-      height: 40px;
-      margin: 0;
-      padding: 0;
-      flex: 0 0 44px;
-      border-radius: 8px;
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #1e293b;
+      color: var(--text);
       border: 1px solid var(--border);
-      background: var(--sec);
-      color: var(--muted);
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 1.1rem;
-      font-weight: 700;
+      border-radius: 6px;
+      padding: 4px 8px;
       cursor: pointer;
+      font-size: 0.8rem;
     }
-
-    .peek-btn:hover { background: var(--sec-hover); color: var(--text); }
-    .peek-btn.revealed {
-      color: var(--gold);
-      border-color: var(--gold);
-      text-decoration: line-through;
-      text-decoration-thickness: 2px;
-    }
-
-    .row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
-
-    button.action {
+    .btn {
       width: 100%;
-      padding: 10px 14px;
+      margin-top: 16px;
+      padding: 11px 16px;
+      border: none;
       border-radius: 8px;
       background: var(--accent);
-      color: var(--accent-contrast);
-      border: none;
+      color: #052e16;
       font-weight: 700;
+      font-size: 0.95rem;
       cursor: pointer;
-      margin-top: 14px;
     }
-    button.action:hover { background: var(--accent-hover); }
-    .row button.action { flex: 1; min-width: 140px; margin-top: 0; }
-    button.secondary { background: var(--sec); color: var(--text); border: 1px solid var(--border); }
-    button.danger { background: #991b1b; color: #fecaca; border: 1px solid #ef4444; }
-    button.small { width: auto; margin: 0; padding: 7px 12px; font-size: 0.85rem; }
-
-    .link-btn {
-      background: none;
-      border: none;
-      color: var(--gold);
-      padding: 0;
-      margin-top: 10px;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: underline;
-      font-size: 0.9rem;
-    }
-
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
-    .pending { background: #78350f; color: #fde68a; }
-    .approved { background: #064e3b; color: #6ee7b7; }
-    .rejected { background: #7f1d1d; color: #fca5a5; }
-
-    .list-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-top: 10px;
-      background: var(--surface);
-    }
-
-    .app-meta { color: var(--muted); font-size: 0.9rem; margin-top: 4px; line-height: 1.45; }
-
-    .links-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 12px; }
-    .link-card {
-      display: block;
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      text-decoration: none;
-      font-weight: 600;
-    }
-    .link-card:hover { border-color: var(--gold); }
-    .link-card small { display: block; color: var(--muted); font-weight: 400; margin-top: 4px; }
-
-    details.box summary { cursor: pointer; font-weight: 700; color: var(--gold); }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-secondary { background: #1e293b; color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: #334155; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { width: auto; margin-top: 0; padding: 6px 12px; font-size: 0.85rem; }
+    .msg { margin-top: 12px; font-size: 0.9rem; padding: 10px; border-radius: 8px; display: none; }
+    .msg.error { display: block; background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+    .msg.success { display: block; background: rgba(34,197,94,0.15); color: #86efac; border: 1px solid rgba(34,197,94,0.3); }
     .hidden { display: none !important; }
-    #msg { margin-top: 16px; font-weight: 600; white-space: pre-line; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+    .badge-pending { background: rgba(234,179,8,0.2); color: #fde047; }
+    .badge-approved { background: rgba(34,197,94,0.2); color: #86efac; }
+    .badge-rejected { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .app-item { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 12px; background: #0f172a; }
+    .actions { display: flex; gap: 8px; margin-top: 10px; }
+    .link-btn { background: none; border: none; color: #60a5fa; cursor: pointer; padding: 0; margin-top: 10px; font-size: 0.9rem; text-decoration: underline; }
   </style>
 </head>
 <body>
-  <div class="bg-logo-wrap" aria-hidden="true">
-    <img class="bg-logo-img" src="./logo.jpg" alt="" onerror="this.style.display='none'">
-  </div>
-  <div class="bg-glow" aria-hidden="true"></div>
-
   <div class="container">
-    <h1>Majnr Earth – Whitelist & Štáty</h1>
-    <p class="subtitle">Prihlásenie, registrácia, žiadosť o whitelist a výber štátu</p>
-
-    <p id="selection-banner" class="box">Načítavam stav výberu štátov...</p>
-
-    <!-- Obnova hesla cez e-mail -->
-    <div id="recovery-box" class="box hidden">
-      <h3 style="margin-top:0; color:var(--gold);">Nastavenie nového hesla z e-mailu</h3>
-      <form id="recovery-form">
-        <label for="recovery_pass_1">Nové heslo</label>
-        <div class="password-row">
-          <input type="password" id="recovery_pass_1" minlength="6" required placeholder="Minimálne 6 znakov">
-          <button type="button" class="peek-btn" data-target="recovery_pass_1" aria-pressed="false" aria-label="Zobraziť heslo">A</button>
-        </div>
-        <label for="recovery_pass_2">Zopakuj nové heslo</label>
-        <div class="password-row">
-          <input type="password" id="recovery_pass_2" minlength="6" required placeholder="Zadaj rovnaké heslo znova">
-          <button type="button" class="peek-btn" data-target="recovery_pass_2" aria-pressed="false" aria-label="Zobraziť heslo">A</button>
-        </div>
-        <button type="submit" class="action">Uložiť nové heslo</button>
-      </form>
+    <div class="header">
+      <img src="logo.jpg" alt="Majnr Earth Logo" onerror="this.style.display='none'" />
+      <h1>Majnr Earth</h1>
+      <p>Whitelist portál & výber štátu</p>
     </div>
 
-    <!-- Krok 1: Hlavné Prihlásenie / Druhá Registrácia -->
-    <div id="auth-box" class="box">
-      <div class="auth-tabs" role="tablist">
-        <button type="button" id="tab-login" class="auth-tab active" role="tab" aria-selected="true">Prihlásenie</button>
-        <button type="button" id="tab-signup" class="auth-tab" role="tab" aria-selected="false">Registrácia</button>
+    <!-- PRIHLÁSENIE / REGISTRÁCIA / OBNOVA HESLA -->
+    <div id="auth-section" class="card">
+      <div class="tabs">
+        <button id="tab-login" class="tab-btn active" type="button">Prihlásenie</button>
+        <button id="tab-signup" class="tab-btn" type="button">Registrácia</button>
       </div>
 
-      <form id="login-form">
-        <h3 style="margin-top:0;">Prihlásiť sa</h3>
-        <label for="login-email">E-mail</label>
-        <input type="email" id="login-email" required placeholder="hrac@example.com">
-        <label for="login-password">Heslo</label>
-        <div class="password-row">
-          <input type="password" id="login-password" required placeholder="Zadaj heslo">
-          <button type="button" class="peek-btn" data-target="login-password" aria-pressed="false" aria-label="Zobraziť heslo">A</button>
+      <form id="auth-form">
+        <label for="email">E-mail</label>
+        <input id="email" type="email" required placeholder="tvoj@email.sk" />
+
+        <div id="password-group">
+          <label for="password">Heslo</label>
+          <div class="pw-wrap">
+            <input id="password" type="password" required minlength="6" placeholder="Minimálne 6 znakov" />
+            <button type="button" class="peek-btn" onclick="togglePw('password', this)">A</button>
+          </div>
         </div>
-        <button type="submit" id="btn-login" class="action">Prihlásiť sa</button>
-        <button type="button" id="btn-forgot-password" class="link-btn">Zabudol si heslo? Poslať odkaz na zmenu hesla</button>
+
+        <button id="auth-submit" class="btn" type="submit">Prihlásiť sa</button>
       </form>
 
-      <form id="signup-form" class="hidden">
-        <h3 style="margin-top:0;">Registrácia nového účtu</h3>
-        <label for="signup-email">E-mail</label>
-        <input type="email" id="signup-email" required placeholder="hrac@example.com">
-        <label for="signup-password">Heslo</label>
-        <div class="password-row">
-          <input type="password" id="signup-password" minlength="6" required placeholder="Minimálne 6 znakov">
-          <button type="button" class="peek-btn" data-target="signup-password" aria-pressed="false" aria-label="Zobraziť heslo">A</button>
+      <button id="forgot-btn" class="link-btn" type="button">Zabudol si heslo? Obnoviť cez e-mail</button>
+      <div id="auth-msg" class="msg"></div>
+    </div>
+
+    <!-- ZMENA HESLA PO KLIKNUTÍ NA ODKAZ Z E-MAILU -->
+    <div id="reset-section" class="card hidden">
+      <h2 style="margin-top:0;">Nastav si nové heslo</h2>
+      <form id="reset-form">
+        <label for="new-password">Nové heslo</label>
+        <div class="pw-wrap">
+          <input id="new-password" type="password" required minlength="6" placeholder="Minimálne 6 znakov" />
+          <button type="button" class="peek-btn" onclick="togglePw('new-password', this)">A</button>
         </div>
-        <label for="signup-password-2">Zopakuj heslo</label>
-        <div class="password-row">
-          <input type="password" id="signup-password-2" minlength="6" required placeholder="Zadaj rovnaké heslo znova">
-          <button type="button" class="peek-btn" data-target="signup-password-2" aria-pressed="false" aria-label="Zobraziť heslo">A</button>
-        </div>
-        <button type="submit" id="btn-signup" class="action">Vytvoriť účet</button>
+        <button class="btn" type="submit">Uložiť nové heslo</button>
       </form>
+      <div id="reset-msg" class="msg"></div>
     </div>
 
-    <!-- Stav prihláseného hráča -->
-    <div id="user-box" class="box hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
-        <div>
-          Prihlásený ako: <strong id="user-email"></strong><br>
-          Stav WL: <span id="wl-badge" class="badge pending">pending</span>
-          <span id="staff-badge" class="badge approved hidden" style="margin-left:6px;"></span>
-        </div>
-        <button type="button" id="btn-logout" class="action secondary small">Odhlásiť</button>
-      </div>
-    </div>
-
-    <!-- Zmena hesla po prihlásení -->
-    <details id="change-password-box" class="box hidden">
-      <summary>Zmeniť heslo (aktuálne + nové alebo odkaz na e-mail)</summary>
-      <form id="change-password-form" style="margin-top:12px;">
-        <label for="current_password">Aktuálne heslo</label>
-        <div class="password-row">
-          <input type="password" id="current_password" required placeholder="Zadaj aktuálne heslo">
-          <button type="button" class="peek-btn" data-target="current_password" aria-pressed="false" aria-label="Zobraziť heslo">A</button>
-        </div>
-        <label for="new_password">Nové heslo</label>
-        <div class="password-row">
-          <input type="password" id="new_password" minlength="6" required placeholder="Minimálne 6 znakov">
-          <button type="button" class="peek-btn" data-target="new_password" aria-pressed="false" aria-label="Zobraziť heslo">A</button>
-        </div>
+    <!-- HLAVNÝ PORTÁL PRE PRIHLÁSENÉHO HRÁČA -->
+    <div id="app-section" class="hidden">
+      <div class="card">
         <div class="row">
-          <button type="submit" class="action">Zmeniť heslo teraz</button>
-          <button type="button" id="btn-send-reset-logged" class="action secondary">Poslať odkaz na e-mail</button>
+          <div>
+            <strong>Prihlásený ako:</strong> <span id="user-email"></span>
+          </div>
+          <button id="logout-btn" class="btn btn-secondary btn-sm" type="button">Odhlásiť sa</button>
         </div>
-      </form>
-    </details>
-
-    <!-- Odkazy pre schválený WL -->
-    <div id="approved-access-box" class="box hidden">
-      <h3 style="margin-top:0; color:var(--earth);">Prístup na WL server</h3>
-      <p style="margin:0; color:var(--muted);">Tvoj whitelist je schválený. Tu máš údaje a odkazy:</p>
-      <div class="links-grid">
-        <a id="link-server" class="link-card" href="#" target="_blank" rel="noopener">
-          WL Server
-          <small id="server-ip-label"></small>
-        </a>
-        <a id="link-modpack" class="link-card" href="#" target="_blank" rel="noopener">
-          Modpack
-          <small>Stiahnuť / otvoriť balíček</small>
-        </a>
-        <a id="link-portal" class="link-card" href="#" target="_blank" rel="noopener">
-          Odkaz na server
-          <small>Info / hlasovanie / status</small>
-        </a>
       </div>
-    </div>
 
-    <!-- Krok 2: Prihlásenie na WL -->
-    <div id="wl-apply-box" class="box hidden">
-      <h3 style="margin-top:0;">Krok 2: Žiadosť o whitelist</h3>
-      <form id="wl-form">
-        <div class="grid-2">
-          <div>
-            <label for="mc_nick">Minecraft nick</label>
-            <input type="text" id="mc_nick" required placeholder="Napr. SteveSK">
-          </div>
-          <div>
-            <label for="discord_username">Discord meno</label>
-            <input type="text" id="discord_username" required placeholder="Napr. stevesk">
-          </div>
+      <!-- STAV MOJEJ WL ŽIADOSTI -->
+      <div id="my-status-card" class="card hidden">
+        <div class="row">
+          <h3 style="margin:0;">Stav tvojej WL žiadosti</h3>
+          <span id="my-status-badge" class="badge"></span>
         </div>
-
-        <div class="grid-2">
-          <div>
-            <label for="age">Vek</label>
-            <input type="number" id="age" min="10" max="99" required placeholder="Napr. 18">
-          </div>
-          <div>
-            <label for="mc_hours">Približne odohrané na MC</label>
-            <input type="text" id="mc_hours" required placeholder="Napr. ~1200 hodín alebo 5 rokov">
-          </div>
-        </div>
-
-        <label for="wl_activity">Čo tam budeš robiť</label>
-        <textarea id="wl_activity" required placeholder="Napr. budovať mestá, obchodovať, diplomacia, eventy..."></textarea>
-
-        <label for="wl_expectations">Čo očakávaš od servera</label>
-        <textarea id="wl_expectations" required placeholder="Napr. stabilný chod, férovú komunitu, aktívny admin tím..."></textarea>
-
-        <button type="submit" class="action">Odoslať žiadosť o WL</button>
-      </form>
-    </div>
-
-    <!-- Krok 3: Výber štátu -->
-    <div id="country-pick-box" class="box hidden">
-      <h3 style="margin-top:0;">Krok 3: Výber štátu</h3>
-      <p id="country-pick-info">Vyber si štát, za ktorý chceš hrať.</p>
-      <form id="country-form">
-        <label for="country_id">Štát</label>
-        <select id="country_id" required></select>
-        <button type="submit" id="btn-save-country" class="action">Potvrdiť výber štátu</button>
-      </form>
-    </div>
-
-    <!-- Správca / WL tím panel -->
-    <div id="staff-panel" class="box hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-        <h3 style="margin:0; color:var(--gold);">WL Panel – Správa žiadostí</h3>
-        <button type="button" id="btn-refresh-apps" class="action secondary small">Obnoviť žiadosti</button>
+        <p id="my-status-details" style="color:var(--muted); margin-bottom:0;"></p>
       </div>
-      <div id="wl-applications-list">Načítavam žiadosti...</div>
 
-      <div id="owner-team-box" class="hidden" style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border);">
-        <h4 style="margin:0 0 8px;">Správa ľudí na WL (Majiteľ)</h4>
-        <form id="staff-add-form" class="row" style="margin-top:0;">
-          <input type="email" id="staff-email" required placeholder="clen@example.com" style="flex:2; min-width:200px; margin-top:0;">
-          <select id="staff-role" style="width:auto; min-width:130px; margin-top:0;">
-            <option value="admin">admin (spracúva WL)</option>
-            <option value="owner">owner (plný správca)</option>
-          </select>
-          <button type="submit" class="action small" style="margin-top:0;">Pridať človeka</button>
+      <!-- FORMULÁR NA WL -->
+      <div id="wl-form-card" class="card">
+        <h2 style="margin-top:0;">Žiadosť o Whitelist</h2>
+        <form id="wl-form">
+          <label for="mc_nick">Minecraft nick (originál)</label>
+          <input id="mc_nick" required placeholder="Napr. Steve123" />
+
+          <label for="discord">Discord meno</label>
+          <input id="discord" required placeholder="Napr. @steve123" />
+
+          <label for="country">Štát, do ktorého chceš ísť</label>
+          <input id="country" required placeholder="Napr. Slovensko, Česko, Nemecko..." />
+
+          <label for="age">Vek</label>
+          <input id="age" type="number" min="10" max="99" required placeholder="Napr. 18" />
+
+          <label for="mc_hours">Koľko približne hrávaš Minecraft (skúsenosti)?</label>
+          <input id="mc_hours" required placeholder="Napr. 4 roky, modpacky..." />
+
+          <label for="activity">Ako často budeš aktívny?</label>
+          <input id="activity" required placeholder="Napr. 2-3 hodiny denne večer" />
+
+          <label for="expectations">Čo očakávaš od servera / prečo chceš prísť?</label>
+          <textarea id="expectations" rows="3" required placeholder="Napíš krátko o sebe..."></textarea>
+
+          <button class="btn" type="submit">Odoslať WL žiadosť</button>
         </form>
-        <div id="staff-list"></div>
+        <div id="wl-msg" class="msg"></div>
+      </div>
+
+      <!-- ZMENA HESLA Z PROFILU -->
+      <div class="card">
+        <h3 style="margin-top:0;">Zmena hesla</h3>
+        <form id="change-pw-form">
+          <label for="profile-new-pw">Nové heslo</label>
+          <div class="pw-wrap">
+            <input id="profile-new-pw" type="password" required minlength="6" placeholder="Minimálne 6 znakov" />
+            <button type="button" class="peek-btn" onclick="togglePw('profile-new-pw', this)">A</button>
+          </div>
+          <button class="btn btn-secondary" type="submit">Zmeniť heslo</button>
+        </form>
+        <div id="change-pw-msg" class="msg"></div>
+      </div>
+
+      <!-- ADMIN PANEL (VIDÍ LEN ADMIN) -->
+      <div id="admin-section" class="card hidden">
+        <div class="row">
+          <h2 style="margin:0;">Admin panel – Správa Whitelistu</h2>
+          <button id="refresh-admin" class="btn btn-secondary btn-sm" type="button">Obnoviť</button>
+        </div>
+        <div id="admin-list"></div>
       </div>
     </div>
-
-    <div id="msg"></div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // 1) Prepínanie hesla A / preškrtnuté A (vždy funguje)
-    document.addEventListener('click', (e) => {
-      const btn = e.target.closest('.peek-btn');
-      if (!btn) return;
+    // SEM VLOŽ SVOJE ÚDAJE ZO SUPABASE (Project Settings -> API)
+    const SUPABASE_URL = "https://TVOJ-PROJEKT.supabase.co";
+    const SUPABASE_ANON_KEY = "TVOJ_ANON_PUBLIC_KEY";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let mode = "login"; // login | signup | forgot
+
+    function togglePw(inputId, btn) {
+      const el = document.getElementById(inputId);
+      const isPw = el.type === "password";
+      el.type = isPw ? "text" : "password";
+      btn.textContent = isPw ? "Skryť" : "A";
+    }
+
+    function showMsg(id, text, type) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = "msg " + type;
+    }
+
+    function setAuthMode(newMode) {
+      mode = newMode;
+      document.getElementById("tab-login").classList.toggle("active", mode === "login");
+      document.getElementById("tab-signup").classList.toggle("active", mode === "signup");
+      document.getElementById("password-group").classList.toggle("hidden", mode === "forgot");
+      document.getElementById("password").required = mode !== "forgot";
+      document.getElementById("auth-submit").textContent =
+        mode === "login" ? "Prihlásiť sa" : mode === "signup" ? "Vytvoriť účet" : "Poslať odkaz na obnovu hesla";
+      document.getElementById("auth-msg").className = "msg";
+    }
+
+    document.getElementById("tab-login").onclick = () => setAuthMode("login");
+    document.getElementById("tab-signup").onclick = () => setAuthMode("signup");
+    document.getElementById("forgot-btn").onclick = () => setAuthMode(mode === "forgot" ? "login" : "forgot");
+
+    document.getElementById("auth-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const input = document.getElementById(btn.dataset.target);
-      if (!input) return;
-      const show = input.type === 'password';
-      input.type = show ? 'text' : 'password';
-      btn.classList.toggle('revealed', show);
-      btn.setAttribute('aria-pressed', String(show));
-      btn.setAttribute('aria-label', show ? 'Skryť heslo' : 'Zobraziť heslo');
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      if (mode === "forgot") {
+        const { error } = await sb.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + window.location.pathname
+        });
+        if (error) return showMsg("auth-msg", error.message, "error");
+        return showMsg("auth-msg", "Odkaz na obnovenie hesla bol odoslaný na e-mail.", "success");
+      }
+
+      if (mode === "signup") {
+        const { error } = await sb.auth.signUp({ email, password });
+        if (error) return showMsg("auth-msg", error.message, "error");
+        return showMsg("auth-msg", "Registrácia prebehla! Ak treba, potvrď e-mail a potom sa prihlás.", "success");
+      }
+
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showMsg("auth-msg", error.message, "error");
     });
 
-    // 2) Prepínanie záložiek Prihlásenie (hlavné) / Registrácia (druhé)
-    const tabLogin = document.getElementById('tab-login');
-    const tabSignup = document.getElementById('tab-signup');
-    const loginForm = document.getElementById('login-form');
-    const signupForm = document.getElementById('signup-form');
+    document.getElementById("reset-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const newPassword = document.getElementById("new-password").value;
+      const { error } = await sb.auth.updateUser({ password: newPassword });
+      if (error) return showMsg("reset-msg", error.message, "error");
+      showMsg("reset-msg", "Heslo bolo úspešne zmenené! Pokračuj do portálu.", "success");
+      setTimeout(() => {
+        document.getElementById("reset-section").classList.add("hidden");
+        loadUserUI();
+      }, 1200);
+    });
 
-    function setAuthMode(mode) {
-      const isSignup = mode === 'signup';
-      tabLogin.classList.toggle('active', !isSignup);
-      tabSignup.classList.toggle('active', isSignup);
-      tabLogin.setAttribute('aria-selected', String(!isSignup));
-      tabSignup.setAttribute('aria-selected', String(isSignup));
-      loginForm.classList.toggle('hidden', isSignup);
-      signupForm.classList.toggle('hidden', !isSignup);
-      setMsg('');
-    }
+    document.getElementById("change-pw-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const newPassword = document.getElementById("profile-new-pw").value;
+      const { error } = await sb.auth.updateUser({ password: newPassword });
+      if (error) return showMsg("change-pw-msg", error.message, "error");
+      showMsg("change-pw-msg", "Heslo bolo úspešne zmenené.", "success");
+      e.target.reset();
+    });
 
-    tabLogin.addEventListener('click', () => setAuthMode('login'));
-    tabSignup.addEventListener('click', () => setAuthMode('signup'));
+    document.getElementById("logout-btn").onclick = async () => {
+      await sb.auth.signOut();
+    };
 
-    const SUPABASE_URL = 'https://iqkdvnhuvnaaslnqqjz.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_7nwsfgvDO2j_teYPFmByZA_K0kRY1Fr';
+    document.getElementById("wl-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) return;
 
-    const SERVER_IP = 'play.majnrearth.sk';
-    const SERVER_URL = 'https://play.majnrearth.sk';
-    const MODPACK_URL = 'https://modrinth.com';
-    const PORTAL_URL = 'https://majnrearth.sk';
-    const WL_NOTIFY_WEBHOOK_URL = '';
+      const payload = {
+        user_id: user.id,
+        mc_nick: document.getElementById("mc_nick").value.trim(),
+        discord: document.getElementById("discord").value.trim(),
+        country: document.getElementById("country").value.trim(),
+        age: parseInt(document.getElementById("age").value, 10),
+        mc_hours: document.getElementById("mc_hours").value.trim(),
+        activity: document.getElementById("activity").value.trim(),
+        expectations: document.getElementById("expectations").value.trim(),
+        status: "pending"
+      };
 
-    const msgEl = document.getElementById('msg');
-    function setMsg(text, ok = true) {
-      msgEl.style.color = ok ? 'var(--earth)' : '#f87171';
-      msgEl.textContent = text;
-    }
+      const { error } = await sb.from("applications").insert(payload);
+      if (error) return showMsg("wl-msg", "Chyba pri odosielaní: " + error.message, "error");
+      showMsg("wl-msg", "WL žiadosť bola odoslaná! Čaká na schválenie.", "success");
+      e.target.reset();
+      loadMyApplication(user.id);
+    });
 
-    document.getElementById('server-ip-label').textContent = `IP: ${SERVER_IP}`;
-    document.getElementById('link-server').href = SERVER_URL;
-    document.getElementById('link-modpack').href = MODPACK_URL;
-    document.getElementById('link-portal').href = PORTAL_URL;
+    async function loadMyApplication(userId) {
+      const { data } = await sb
+        .from("applications")
+        .select("*")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(1);
 
-    function escapeHtml(v) {
-      return String(v ?? '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, ''');
-    }
-
-    if (!window.supabase || !window.supabase.createClient) {
-      setMsg('Nepodarilo sa načítať Supabase knižnicu. Skontroluj pripojenie na internet.', false);
-    } else {
-      const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      let selectionOpen = false;
-      let currentApp = null;
-      let isRecoveryMode = false;
-
-      function getRedirectUrl() {
-        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-          return window.location.origin + window.location.pathname;
-        }
-        return undefined;
+      const card = document.getElementById("my-status-card");
+      if (!data || data.length === 0) {
+        card.classList.add("hidden");
+        return;
       }
 
-      async function sendResetEmail(email) {
-        const cleanEmail = (email || '').trim();
-        if (!cleanEmail) return setMsg('Najprv zadaj e-mail.', false);
-        const options = {};
-        const redirectTo = getRedirectUrl();
-        if (redirectTo) options.redirectTo = redirectTo;
+      const app = data[0];
+      card.classList.remove("hidden");
+      const badge = document.getElementById("my-status-badge");
+      const map = {
+        pending: ["Čaká na schválenie", "badge-pending"],
+        approved: ["Schválené (máš WL)", "badge-approved"],
+        rejected: ["Zamietnuté", "badge-rejected"]
+      };
+      const [label, cls] = map[app.status] || [app.status, "badge-pending"];
+      badge.textContent = label;
+      badge.className = "badge " + cls;
+      document.getElementById("my-status-details").textContent =
+        `Nick: ${app.mc_nick} | Discord: ${app.discord} | Štát: ${app.country}`;
+    }
 
-        const { error } = await supabaseClient.auth.resetPasswordForEmail(cleanEmail, options);
-        if (error) return setMsg('Chyba pri odosielaní odkazu: ' + error.message, false);
-        setMsg(`Odkaz na zmenu hesla bol odoslaný na ${cleanEmail}.`);
+    async function checkAdminAndLoad(email) {
+      const { data: adminRow } = await sb
+        .from("admins")
+        .select("email")
+        .eq("email", email)
+        .maybeSingle();
+
+      const section = document.getElementById("admin-section");
+      if (!adminRow) {
+        section.classList.add("hidden");
+        return;
+      }
+      section.classList.remove("hidden");
+      loadAllApplications();
+    }
+
+    async function loadAllApplications() {
+      const { data, error } = await sb
+        .from("applications")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      const list = document.getElementById("admin-list");
+      if (error) {
+        list.innerHTML = `<p style="color:#fca5a5;">Chyba: ${error.message}</p>`;
+        return;
+      }
+      if (!data || data.length === 0) {
+        list.innerHTML = `<p style="color:var(--muted);">Zatiaľ žiadne WL žiadosti.</p>`;
+        return;
       }
 
-      document.getElementById('btn-forgot-password').addEventListener('click', () => {
-        sendResetEmail(document.getElementById('login-email').value);
-      });
+      list.innerHTML = data.map(a => `
+        <div class="app-item">
+          <div class="row">
+            <strong>${a.mc_nick} (${a.country})</strong>
+            <span class="badge badge-${a.status}">${a.status}</span>
+          </div>
+          <div style="font-size:0.88rem; color:var(--muted); margin-top:6px;">
+            Discord: ${a.discord} | Vek: ${a.age} | Aktivita: ${a.activity}<br/>
+            Skúsenosti: ${a.mc_hours}<br/>
+            Očakávania: ${a.expectations}
+          </div>
+          <div class="actions">
+            <button class="btn btn-sm" onclick="updateStatus('${a.id}', 'approved')">Schváliť WL</button>
+            <button class="btn btn-danger btn-sm" onclick="updateStatus('${a.id}', 'rejected')">Zamietnuť</button>
+            <button class="btn btn-secondary btn-sm" onclick="updateStatus('${a.id}', 'pending')">Vrátiť na pending</button>
+          </div>
+        </div>
+      `).join("");
+    }
 
-      document.getElementById('btn-send-reset-logged').addEventListener('click', async () => {
-        const { data: { user } } = await supabaseClient.auth.getUser();
-        sendResetEmail(user?.email);
-      });
+    async function updateStatus(id, status) {
+      const { error } = await sb.from("applications").update({ status }).eq("id", id);
+      if (error) alert("Chyba: " + error.message);
+      else loadAllApplications();
+    }
 
-      document.getElementById('recovery-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const p1 = document.getElementById('recovery_pass_1').value;
-        const p2 = document.getElementById('recovery_pass_2').value;
-        if (p1 !== p2) return setMsg('Nové heslá sa nezhodujú. Zadaj ich dvakrát rovnako.', false);
+    document.getElementById("refresh-admin").onclick = loadAllApplications;
 
-        const { error } = await supabaseClient.auth.updateUser({ password: p1 });
-        if (error) return setMsg('Chyba pri ukladaní hesla: ' + error.message, false);
+    async function loadUserUI() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) {
+        document.getElementById("auth-section").classList.remove("hidden");
+        document.getElementById("app-section").classList.add("hidden");
+        return;
+      }
+      document.getElementById("auth-section").classList.add("hidden");
+      document.getElementById("app-section").classList.remove("hidden");
+      document.getElementById("user-email").textContent = session.user.email;
+      loadMyApplication(session.user.id);
+      checkAdminAndLoad(session.user.email);
+    }
 
-        isRecoveryMode = false;
-        document.getElementById('recovery-box').classList.add('hidden');
-        document.getElementById('recovery-form').reset();
-        setMsg('Nové heslo bolo úspešne uložené.');
-        await refreshAll();
-      });
+    sb.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        document.getElementById("auth-section").classList.add("hidden");
+        document.getElementById("app-section").classList.add("hidden");
+        document.getElementById("reset-section").classList.remove("hidden");
+      } else {
+        loadUserUI();
+      }
+    });
 
-      document.getElementById('change-password-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const currentPass = document.getElementById('current_password').value;
-        const newPass = document.getElementById('new_password').value;
-
-        const { data: { user } } = await supabaseClient.auth.getUser();
-        if (!user?.email) return setMsg('Nie si prihlásený.', false);
-
-        const { error: reauthError } = await supabaseClient.auth.signInWithPassword({
-          email: user.email,
-          password: currentPass
-        });
-        if (reauthError) return setMsg('Aktuálne heslo nie je správne.', false);
-
-        const { error: updateError } = await supabaseClient.auth.updateUser({ password: newPass });
-        if (updateError) return setMsg
+    loadUserUI();
+  </script>
+</body>
+</html>
