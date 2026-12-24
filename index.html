@@ -206,27 +206,30 @@
     .btn-secondary:hover { background: rgba(250, 204, 21, 0.18); }
     .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
     .btn-sm { width: auto; margin-top: 0; padding: 6px 12px; font-size: 0.85rem; }
+
+    /* Ozubené koliesko v pravom hornom rohu v zlatom rámčeku */
     .fab-gear {
       position: fixed;
       top: 16px;
       right: 16px;
       z-index: 40;
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       border-radius: 12px;
       border: 2px solid var(--border);
       background: var(--modal-bg);
       color: var(--border);
-      font-size: 1.3rem;
+      font-size: 1.35rem;
       line-height: 1;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 0 18px rgba(250, 204, 21, 0.22);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.25);
       backdrop-filter: blur(5px);
     }
     .fab-gear:hover { background: rgba(250, 204, 21, 0.18); }
+
     .msg { margin-top: 12px; font-size: 0.9rem; padding: 10px; border-radius: 8px; display: none; }
     .msg.error { display: block; background: rgba(239,68,68,0.2); color: #ef4444; border: 1px solid rgba(239,68,68,0.5); }
     .msg.success { display: block; background: rgba(34,197,94,0.2); color: #16a34a; border: 1px solid rgba(34,197,94,0.5); }
@@ -800,8 +803,7 @@
       setAuthMode(mode);
       renderProfileModal();
       renderApplications();
-      const uid = currentSessionUserId;
-      if (uid) loadMyApplication(uid);
+      if (currentSessionUserId) loadMyApplication(currentSessionUserId);
     }
 
     document.querySelectorAll("#lang-switcher .seg-btn").forEach((btn) => {
