@@ -262,6 +262,14 @@
       border: 1px solid rgba(34,197,94,0.55);
     }
     .info-box a { color: var(--border); font-weight: 600; }
+    .rejected-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 10px;
+      background: rgba(239,68,68,0.16);
+      border: 1px solid rgba(239,68,68,0.55);
+      color: var(--text);
+    }
     .closed-box {
       margin-top: 14px;
       padding: 14px;
@@ -318,7 +326,6 @@
       font-size: 0.78rem;
       margin-bottom: 3px;
     }
-    .profile-field.full { grid-column: 1 / -1; }
     @media (max-width: 520px) {
       .profile-grid { grid-template-columns: 1fr; }
     }
@@ -385,13 +392,16 @@
           <strong id="my-status-nick" style="font-size:1.05rem;"></strong>
         </div>
 
-        <div class="closed-box" data-i18n="wlAlreadySubmitted">
+        <div id="already-submitted-box" class="closed-box hidden" data-i18n="wlAlreadySubmitted">
           <strong>Žiadosť už bola podaná</strong> – na jeden účet je povolená iba jedna WL žiadosť (aj pri zamietnutí).
+        </div>
+
+        <div id="rejected-info" class="rejected-box hidden">
+          <strong data-i18n="wlRejectedMsg">Váš Whitelist bol bohužiaľ zamietnutý.</strong>
         </div>
 
         <div id="approved-info" class="info-box hidden">
           <p style="margin:0 0 8px;"><strong data-i18n="congrats">Gratulujeme! Si prijatý na server Majnr Earth.</strong></p>
-          <p style="margin:4px 0;"><strong data-i18n="countryLabel">Štát:</strong> <span id="display-country"></span></p>
           <p style="margin:4px 0;"><strong data-i18n="ipLabel">IP adresa servera:</strong> <span id="display-ip"></span></p>
           <p style="margin:4px 0;"><strong data-i18n="modpackLabel">Modpack:</strong> <span id="display-modpack"></span></p>
         </div>
@@ -438,18 +448,12 @@
           <button id="refresh-admin" class="btn btn-secondary btn-sm" type="button" data-i18n="refresh">Obnoviť</button>
         </div>
 
-        <h3 style="margin-bottom:4px;" data-i18n="serverSettingsTitle">Stav WL, výberu štátov a informácie pre hráčov</h3>
+        <h3 style="margin-bottom:4px;" data-i18n="serverSettingsTitle">Stav WL a informácie pre hráčov</h3>
         <form id="settings-form">
           <label for="setting-wl-open" data-i18n="wlSignup">WL prihlasovanie</label>
           <select id="setting-wl-open">
             <option value="true">Otvorené (hráči môžu podávať WL)</option>
             <option value="false">Uzatvorené</option>
-          </select>
-
-          <label for="setting-country-open" data-i18n="countrySelect">Výber štátov</label>
-          <select id="setting-country-open">
-            <option value="false">Uzatvorené (zobrazí sa info o uzatvorení)</option>
-            <option value="true">Otvorené (zobrazí sa pridelený štát)</option>
           </select>
 
           <label for="setting-ip" data-i18n="ipLabel">IP adresa servera</label>
@@ -464,7 +468,7 @@
 
         <hr class="divider" />
 
-        <h3 style="margin-bottom:4px;" data-i18n="wlPerm">Oprávnenie na WL</h3>
+        <h3 style="margin-bottom:4px;" data-i18n="wlPerm">Oprávnenie na Admina</h3>
         <form id="add-admin-form" class="row" style="margin-top:8px;">
           <input id="new-admin-discord" type="text" required placeholder="Discord nick (napr. @kamos)" style="flex:1;" />
           <button class="btn btn-sm" type="submit" data-i18n="add">Pridať</button>
@@ -545,22 +549,6 @@
             <small>Discord</small>
             <strong id="profile-discord">—</strong>
           </div>
-          <div class="profile-field">
-            <small data-i18n="age">Vek</small>
-            <strong id="profile-age">—</strong>
-          </div>
-          <div class="profile-field">
-            <small data-i18n="activityShort">Aktivita</small>
-            <strong id="profile-activity">—</strong>
-          </div>
-          <div class="profile-field full">
-            <small data-i18n="expectationsShort">Očakávania</small>
-            <span id="profile-expectations">—</span>
-          </div>
-          <div class="profile-field full">
-            <small data-i18n="assignedCountry">Pridelený štát</small>
-            <strong id="profile-country">—</strong>
-          </div>
         </div>
       </div>
 
@@ -600,29 +588,26 @@
         newPw: "Nové heslo",
         saveNewPw: "Uložiť nové heslo",
         congrats: "Gratulujeme! Si prijatý na server Majnr Earth.",
-        countryLabel: "Štát:",
         ipLabel: "IP adresa servera:",
         modpackLabel: "Modpack:",
         modpackUrl: "Odkaz na modpack (URL)",
         wlTitle: "Žiadosť o Whitelist",
         wlAlreadySubmitted: "<strong>Žiadosť už bola podaná</strong> – na jeden účet je povolená iba jedna WL žiadosť (aj pri zamietnutí).",
+        wlRejectedMsg: "Váš Whitelist bol bohužiaľ zamietnutý.",
         wlClosedBox: "<strong>Uzatvorené</strong> – prihlasovanie na whitelist je momentálne zatvorené.",
         mcNick: "Minecraft nick (originál)",
         mcNickShort: "Minecraft nick",
         dcNick: "Discord meno",
         age: "Vek",
         activity: "Ako často budeš aktívny?",
-        activityShort: "Aktivita",
         expectations: "Čo očakávaš od servera / prečo chceš prísť?",
-        expectationsShort: "Očakávania",
         submitWl: "Odoslať WL žiadosť",
         adminPanel: "Admin panel",
         refresh: "Obnoviť",
-        serverSettingsTitle: "Stav WL, výberu štátov a informácie pre hráčov",
+        serverSettingsTitle: "Stav WL a informácie pre hráčov",
         wlSignup: "WL prihlasovanie",
-        countrySelect: "Výber štátov",
         saveSettings: "Uložiť nastavenia",
-        wlPerm: "Oprávnenie na WL",
+        wlPerm: "Oprávnenie na Admina",
         add: "Pridať",
         wlApps: "Žiadosti o Whitelist",
         accountSettings: "Nastavenia účtu",
@@ -634,11 +619,8 @@
         myProfile: "Môj profil",
         changePw: "Zmena hesla",
         logout: "Odhlásiť sa",
-        assignedCountry: "Pridelený štát",
         notSubmitted: "WL žiadosť ešte nebola podaná",
-        notAssigned: "Zatiaľ nepridelený",
         notSet: "Zatiaľ nebolo zadané",
-        countryClosed: "Výber štátov je momentálne uzatvorený",
         downloadModpack: "Stiahnuť modpack",
         statusPending: "Čaká na vyjadrenie",
         statusApproved: "Prijatý (máš WL)",
@@ -655,29 +637,26 @@
         newPw: "Nové heslo",
         saveNewPw: "Uložit nové heslo",
         congrats: "Gratulujeme! Jsi přijat na server Majnr Earth.",
-        countryLabel: "Stát:",
         ipLabel: "IP adresa serveru:",
         modpackLabel: "Modpack:",
         modpackUrl: "Odkaz na modpack (URL)",
         wlTitle: "Žádost o Whitelist",
         wlAlreadySubmitted: "<strong>Žádost už byla podána</strong> – na jeden účet je povolena pouze jedna WL žádost (i při zamítnutí).",
+        wlRejectedMsg: "Váš Whitelist byl bohužel zamítnut.",
         wlClosedBox: "<strong>Uzavřeno</strong> – přihlašování na whitelist je momentálně zavřené.",
         mcNick: "Minecraft nick (originál)",
         mcNickShort: "Minecraft nick",
         dcNick: "Discord jméno",
         age: "Věk",
         activity: "Jak často budeš aktivní?",
-        activityShort: "Aktivita",
         expectations: "Co očekáváš od serveru / proč chceš přijít?",
-        expectationsShort: "Očekávání",
         submitWl: "Odeslat WL žádost",
         adminPanel: "Admin panel",
         refresh: "Obnovit",
-        serverSettingsTitle: "Stav WL, výběru států a informace pro hráče",
+        serverSettingsTitle: "Stav WL a informace pro hráče",
         wlSignup: "WL přihlašování",
-        countrySelect: "Výběr států",
         saveSettings: "Uložit nastavení",
-        wlPerm: "Oprávnění na WL",
+        wlPerm: "Oprávnění na Admina",
         add: "Přidat",
         wlApps: "Žádosti o Whitelist",
         accountSettings: "Nastavení účtu",
@@ -689,11 +668,8 @@
         myProfile: "Můj profil",
         changePw: "Změna hesla",
         logout: "Odhlásit se",
-        assignedCountry: "Přidělený stát",
         notSubmitted: "WL žádost ještě nebyla podána",
-        notAssigned: "Zatím nepřiděleno",
         notSet: "Zatím nebylo zadáno",
-        countryClosed: "Výběr států je momentálně uzavřen",
         downloadModpack: "Stáhnout modpack",
         statusPending: "Čeká na vyjádření",
         statusApproved: "Přijat (máš WL)",
@@ -710,29 +686,26 @@
         newPw: "New password",
         saveNewPw: "Save new password",
         congrats: "Congratulations! You are accepted to Majnr Earth.",
-        countryLabel: "Country:",
         ipLabel: "Server IP:",
         modpackLabel: "Modpack:",
         modpackUrl: "Modpack link (URL)",
         wlTitle: "Whitelist Application",
         wlAlreadySubmitted: "<strong>Application already submitted</strong> – only one WL application is allowed per account (even if rejected).",
+        wlRejectedMsg: "Your Whitelist was unfortunately rejected.",
         wlClosedBox: "<strong>Closed</strong> – whitelist applications are currently closed.",
         mcNick: "Minecraft username (original)",
         mcNickShort: "Minecraft username",
         dcNick: "Discord username",
         age: "Age",
         activity: "How often will you be active?",
-        activityShort: "Activity",
         expectations: "What do you expect from the server / why join?",
-        expectationsShort: "Expectations",
         submitWl: "Submit WL application",
         adminPanel: "Admin panel",
         refresh: "Refresh",
-        serverSettingsTitle: "WL status, country selection & player info",
+        serverSettingsTitle: "WL status & player info",
         wlSignup: "WL applications",
-        countrySelect: "Country selection",
         saveSettings: "Save settings",
-        wlPerm: "WL permissions",
+        wlPerm: "Admin permissions",
         add: "Add",
         wlApps: "Whitelist Applications",
         accountSettings: "Account settings",
@@ -744,11 +717,8 @@
         myProfile: "My profile",
         changePw: "Change password",
         logout: "Log out",
-        assignedCountry: "Assigned country",
         notSubmitted: "No WL application submitted yet",
-        notAssigned: "Not assigned yet",
         notSet: "Not set yet",
-        countryClosed: "Country selection is currently closed",
         downloadModpack: "Download modpack",
         statusPending: "Pending review",
         statusApproved: "Accepted (WL active)",
@@ -898,10 +868,6 @@
       detailsEl.classList.remove("hidden");
       document.getElementById("profile-mc-nick").textContent = latestMyApp.mc_nick || "—";
       document.getElementById("profile-discord").textContent = latestMyApp.discord || "—";
-      document.getElementById("profile-age").textContent = latestMyApp.age ?? "—";
-      document.getElementById("profile-activity").textContent = latestMyApp.activity || "—";
-      document.getElementById("profile-expectations").textContent = latestMyApp.expectations || "—";
-      document.getElementById("profile-country").textContent = latestMyApp.assigned_country || dict.notAssigned;
     }
 
     function openSettingsModal() {
@@ -1029,12 +995,10 @@
       const { data } = await sb.from("settings").select("*").eq("id", 1).maybeSingle();
       const settings = {
         wl_open: data?.wl_open === undefined ? true : Boolean(data.wl_open),
-        country_selection_open: Boolean(data?.country_selection_open),
         server_ip: data?.server_ip || "",
         modpack_url: data?.modpack_url || ""
       };
       document.getElementById("setting-wl-open").value = String(settings.wl_open);
-      document.getElementById("setting-country-open").value = String(settings.country_selection_open);
       document.getElementById("setting-ip").value = settings.server_ip;
       document.getElementById("setting-modpack").value = settings.modpack_url;
       applyWlVisibility(settings.wl_open);
@@ -1044,10 +1008,9 @@
     document.getElementById("settings-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const wl_open = document.getElementById("setting-wl-open").value === "true";
-      const country_selection_open = document.getElementById("setting-country-open").value === "true";
       const server_ip = document.getElementById("setting-ip").value.trim();
       const modpack_url = document.getElementById("setting-modpack").value.trim();
-      const { error } = await sb.from("settings").update({ wl_open, country_selection_open, server_ip, modpack_url }).eq("id", 1);
+      const { error } = await sb.from("settings").update({ wl_open, server_ip, modpack_url }).eq("id", 1);
       if (error) return showMsg("settings-msg", error.message, "error");
       showMsg("settings-msg", "OK", "success");
       applyWlVisibility(wl_open);
@@ -1059,11 +1022,16 @@
       const { data } = await sb.from("applications").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(1);
 
       const card = document.getElementById("my-status-card");
+      const alreadyBox = document.getElementById("already-submitted-box");
+      const rejectedBox = document.getElementById("rejected-info");
       const approvedBox = document.getElementById("approved-info");
       if (!data || data.length === 0) {
         hasSubmittedApplication = false;
         latestMyApp = null;
         card.classList.add("hidden");
+        alreadyBox.classList.add("hidden");
+        rejectedBox.classList.add("hidden");
+        approvedBox.classList.add("hidden");
         applyWlVisibility(currentWlOpen);
         renderProfileModal();
         return;
@@ -1090,12 +1058,12 @@
       badge.textContent = label;
       badge.className = "badge " + cls;
 
+      alreadyBox.classList.toggle("hidden", wlState !== "pending");
+      rejectedBox.classList.toggle("hidden", wlState !== "rejected");
+
       if (wlState === "approved") {
         const s = await loadServerSettings();
         approvedBox.classList.remove("hidden");
-        document.getElementById("display-country").textContent = s.country_selection_open
-          ? (app.assigned_country || dict.notSet)
-          : dict.countryClosed;
         document.getElementById("display-ip").textContent = s.server_ip || dict.notSet;
         const mpEl = document.getElementById("display-modpack");
         const safeUrl = /^https?:\/\//i.test(s.modpack_url || "") ? s.modpack_url : "";
@@ -1186,7 +1154,7 @@
         const wlState = a.wl_status || "pending";
         if (statusFilter !== "all" && wlState !== statusFilter) return false;
         if (!q) return true;
-        return [a.mc_nick, a.discord, a.activity, a.expectations, a.assigned_country, String(a.age ?? "")]
+        return [a.mc_nick, a.discord, a.activity, a.expectations, String(a.age ?? "")]
           .join(" ").toLowerCase().includes(q);
       });
 
@@ -1245,27 +1213,22 @@
           document.createTextNode(a.expectations)
         );
 
-        const countryInput = document.createElement("input");
-        countryInput.placeholder = I18N[currentLang].assignedCountry;
-        countryInput.value = a.assigned_country || "";
-        countryInput.style.marginTop = "10px";
-
         const actions = document.createElement("div");
         actions.className = "actions";
         const btnApprove = document.createElement("button");
         btnApprove.type = "button"; btnApprove.className = "btn btn-sm"; btnApprove.textContent = "✓ WL";
-        btnApprove.addEventListener("click", () => updateStatus(a.id, "approved", countryInput.value.trim()));
+        btnApprove.addEventListener("click", () => updateStatus(a.id, "approved"));
 
         const btnReject = document.createElement("button");
         btnReject.type = "button"; btnReject.className = "btn btn-danger btn-sm"; btnReject.textContent = "✕";
-        btnReject.addEventListener("click", () => updateStatus(a.id, "rejected", countryInput.value.trim()));
+        btnReject.addEventListener("click", () => updateStatus(a.id, "rejected"));
 
         const btnPending = document.createElement("button");
         btnPending.type = "button"; btnPending.className = "btn btn-secondary btn-sm"; btnPending.textContent = "⏳";
-        btnPending.addEventListener("click", () => updateStatus(a.id, "pending", countryInput.value.trim()));
+        btnPending.addEventListener("click", () => updateStatus(a.id, "pending"));
 
         actions.append(btnApprove, btnReject, btnPending);
-        item.append(topRow, meta, countryInput, actions);
+        item.append(topRow, meta, actions);
         list.appendChild(item);
       });
     }
@@ -1277,8 +1240,8 @@
       renderApplications();
     }
 
-    async function updateStatus(id, wl_status, assigned_country) {
-      const { error } = await sb.from("applications").update({ wl_status, assigned_country }).eq("id", id);
+    async function updateStatus(id, wl_status) {
+      const { error } = await sb.from("applications").update({ wl_status }).eq("id", id);
       if (error) alert(error.message);
       else loadAllApplications();
     }
