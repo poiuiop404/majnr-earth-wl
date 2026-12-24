@@ -8,7 +8,7 @@
   <style>
     :root {
       --bg: #050505;
-      --card: rgba(12, 12, 12, 0.44);
+      --card: rgba(12, 12, 12, 0.52);
       --border: #facc15;
       --border-dim: rgba(250, 204, 21, 0.45);
       --text: #fefce8;
@@ -20,6 +20,7 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
+      position: relative;
       margin: 0;
       min-height: 100vh;
       display: flex;
@@ -29,12 +30,34 @@
       padding: 28px 16px;
       color: var(--text);
       background-color: var(--bg);
-      background-image: url('logo.jpg');
-      background-size: contain;
-      background-position: center;
-      background-attachment: fixed;
-      background-repeat: no-repeat;
+      overflow-x: hidden;
     }
+
+    /* Transparentné logo na pozadí bez deformácie + plynulý prechod do okolia */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background-image: url('logo1.png');
+      background-size: min(780px, 92vw) auto;
+      background-position: center;
+      background-repeat: no-repeat;
+      opacity: 0.92;
+      -webkit-mask-image: radial-gradient(circle at center, #000 52%, rgba(0,0,0,0.45) 78%, transparent 100%);
+      mask-image: radial-gradient(circle at center, #000 52%, rgba(0,0,0,0.45) 78%, transparent 100%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 42%, rgba(5, 5, 5, 0.72) 85%, var(--bg) 100%);
+    }
+
     .container { width: 100%; max-width: 740px; }
     .card {
       background: var(--card);
@@ -43,8 +66,8 @@
       padding: 22px;
       margin-bottom: 18px;
       box-shadow: 0 0 24px rgba(250, 204, 21, 0.18);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
     }
     .welcome-box {
       text-align: center;
@@ -97,7 +120,7 @@
       border-color: var(--border);
     }
     .pw-wrap { position: relative; }
-    .pw-wrap input { padding-right: 54px; }
+    .pw-wrap input { padding-right: 74px; }
     .peek-btn {
       position: absolute;
       right: 8px;
@@ -107,10 +130,12 @@
       color: var(--border);
       border: 1px solid var(--border-dim);
       border-radius: 6px;
-      padding: 4px 8px;
+      padding: 4px 10px;
       cursor: pointer;
       font-size: 0.8rem;
+      font-weight: 600;
     }
+    .peek-btn:hover { background: #27272a; }
     .btn {
       width: 100%;
       margin-top: 16px;
@@ -181,7 +206,7 @@
           <label for="password">Heslo</label>
           <div class="pw-wrap">
             <input id="password" type="password" required minlength="6" placeholder="Minimálne 6 znakov" />
-            <button type="button" class="peek-btn" onclick="togglePw('password', this)">A</button>
+            <button type="button" class="peek-btn" aria-pressed="false" aria-label="Show password" onclick="togglePw('password', this)">Show</button>
           </div>
         </div>
 
@@ -201,7 +226,7 @@
         <label for="new-password">Nové heslo</label>
         <div class="pw-wrap">
           <input id="new-password" type="password" required minlength="6" placeholder="Minimálne 6 znakov" />
-          <button type="button" class="peek-btn" onclick="togglePw('new-password', this)">A</button>
+          <button type="button" class="peek-btn" aria-pressed="false" aria-label="Show password" onclick="togglePw('new-password', this)">Show</button>
         </div>
         <button class="btn" type="submit">Uložiť nové heslo</button>
       </form>
@@ -270,7 +295,7 @@
           <label for="profile-new-pw">Nové heslo</label>
           <div class="pw-wrap">
             <input id="profile-new-pw" type="password" required minlength="6" placeholder="Minimálne 6 znakov" />
-            <button type="button" class="peek-btn" onclick="togglePw('profile-new-pw', this)">A</button>
+            <button type="button" class="peek-btn" aria-pressed="false" aria-label="Show password" onclick="togglePw('profile-new-pw', this)">Show</button>
           </div>
           <button class="btn btn-secondary" type="submit">Zmeniť heslo</button>
         </form>
@@ -321,11 +346,22 @@
 
     let mode = "login";
 
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """)
+        .replace(/'/g, "'");
+    }
+
     function togglePw(inputId, btn) {
       const el = document.getElementById(inputId);
       const isPw = el.type === "password";
       el.type = isPw ? "text" : "password";
-      btn.textContent = isPw ? "Skryť" : "A";
+      btn.textContent = isPw ? "Hide" : "Show";
+      btn.setAttribute("aria-pressed", String(isPw));
+      btn.setAttribute("aria-label", isPw ? "Hide password" : "Show password");
     }
 
     function showMsg(id, text, type) {
@@ -474,8 +510,14 @@
         approvedBox.classList.remove("hidden");
         document.getElementById("display-ip").textContent = s.server_ip || "Zatiaľ nebolo pridané";
         const mpEl = document.getElementById("display-modpack");
-        if (s.modpack_url) {
-          mpEl.innerHTML = `<a href="${s.modpack_url}" target="_blank" rel="noopener">Stiahnuť modpack</a>`;
+        const safeUrl = /^https?:\/\//i.test(s.modpack_url || "") ? s.modpack_url : "";
+        if (safeUrl) {
+          const a = document.createElement("a");
+          a.href = safeUrl;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = "Stiahnuť modpack";
+          mpEl.replaceChildren(a);
         } else {
           mpEl.textContent = "Zatiaľ nebolo pridané";
         }
@@ -506,12 +548,17 @@
       const { data } = await sb.from("admins").select("email").order("email");
       const list = document.getElementById("admin-users-list");
       if (!data) return;
-      list.innerHTML = data.map(a => `
-        <div class="row" style="margin-top:6px; padding:6px 10px; background:rgba(10,10,10,0.88); border-radius:8px; border:1px solid var(--border-dim);">
-          <span>${a.email}</span>
-          ${a.email !== 'kapp.nikto@gmail.com' ? `<button class="btn btn-danger btn-sm" onclick="removeAdmin('${a.email}')">Odobrať</button>` : `<span class="badge badge-approved">Hlavný</span>`}
-        </div>
-      `).join("");
+      list.innerHTML = data.map(a => {
+        const safeEmail = escapeHtml(a.email);
+        return `
+          <div class="row" style="margin-top:6px; padding:6px 10px; background:rgba(10,10,10,0.88); border-radius:8px; border:1px solid var(--border-dim);">
+            <span>${safeEmail}</span>
+            ${a.email !== 'kapp.nikto@gmail.com'
+              ? `<button class="btn btn-danger btn-sm" onclick="removeAdmin('${safeEmail}')">Odobrať</button>`
+              : `<span class="badge badge-approved">Hlavný</span>`}
+          </div>
+        `;
+      }).join("");
     }
 
     document.getElementById("add-admin-form").addEventListener("submit", async (e) => {
@@ -538,7 +585,7 @@
 
       const list = document.getElementById("admin-list");
       if (error) {
-        list.innerHTML = `<p style="color:#fca5a5;">Chyba: ${error.message}</p>`;
+        list.innerHTML = `<p style="color:#fca5a5;">Chyba: ${escapeHtml(error.message)}</p>`;
         return;
       }
       if (!data || data.length === 0) {
@@ -549,18 +596,18 @@
       list.innerHTML = data.map(a => `
         <div class="app-item">
           <div class="row">
-            <strong>${a.mc_nick} (${a.country})</strong>
-            <span class="badge badge-${a.status}">${a.status}</span>
+            <strong>${escapeHtml(a.mc_nick)} (${escapeHtml(a.country)})</strong>
+            <span class="badge badge-${escapeHtml(a.status)}">${escapeHtml(a.status)}</span>
           </div>
           <div style="font-size:0.88rem; color:var(--muted); margin-top:6px;">
-            Discord: ${a.discord} | Vek: ${a.age} | Aktivita: ${a.activity}<br/>
-            Skúsenosti: ${a.mc_hours}<br/>
-            Očakávania: ${a.expectations}
+            Discord: ${escapeHtml(a.discord)} | Vek: ${escapeHtml(a.age)} | Aktivita: ${escapeHtml(a.activity)}<br/>
+            Skúsenosti: ${escapeHtml(a.mc_hours)}<br/>
+            Očakávania: ${escapeHtml(a.expectations)}
           </div>
           <div class="actions">
-            <button class="btn btn-sm" onclick="updateStatus('${a.id}', 'approved')">Prijať (povoliť WL)</button>
-            <button class="btn btn-danger btn-sm" onclick="updateStatus('${a.id}', 'rejected')">Zamietnuť</button>
-            <button class="btn btn-secondary btn-sm" onclick="updateStatus('${a.id}', 'pending')">Vrátiť na čakanie</button>
+            <button class="btn btn-sm" onclick="updateStatus('${escapeHtml(a.id)}', 'approved')">Prijať (povoliť WL)</button>
+            <button class="btn btn-danger btn-sm" onclick="updateStatus('${escapeHtml(a.id)}', 'rejected')">Zamietnuť</button>
+            <button class="btn btn-secondary btn-sm" onclick="updateStatus('${escapeHtml(a.id)}', 'pending')">Vrátiť na čakanie</button>
           </div>
         </div>
       `).join("");
