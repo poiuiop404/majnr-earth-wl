@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Majnr Earth – Whitelist & Štáty</title>
+  <title>Majnr Earth</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -36,24 +36,17 @@
     }
     .container { width: 100%; max-width: 740px; }
     .header { text-align: center; margin-bottom: 24px; }
-    .header img {
-      width: 72px;
-      height: 72px;
-      border-radius: 16px;
-      object-fit: cover;
-      margin-bottom: 10px;
-      border: 2px solid var(--border);
-    }
     .header h1 {
       margin: 0;
-      font-size: 2rem;
+      font-size: 2.1rem;
       color: var(--border);
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
     }
     .header p {
-      margin: 6px 0 0;
+      margin: 8px 0 0;
       color: #fff;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      font-size: 1rem;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
     }
     .card {
       background: var(--card);
@@ -153,9 +146,8 @@
 <body>
   <div class="container">
     <div class="header">
-      <img src="logo.jpg" alt="Majnr Earth Logo" onerror="this.style.display='none'" />
       <h1>Majnr Earth</h1>
-      <p>Whitelist portál & výber štátu</p>
+      <p>Vitajte u nás – prihláste sa a v ďalšom kroku si kľudne zažiadajte o WL.</p>
     </div>
 
     <div id="auth-section" class="card">
@@ -488,106 +480,4 @@
     }
 
     async function loadAdminsList() {
-      const { data } = await sb.from("admins").select("email").order("email");
-      const list = document.getElementById("admin-users-list");
-      if (!data) return;
-      list.innerHTML = data.map(a => `
-        <div class="row" style="margin-top:6px; padding:6px 10px; background:rgba(0,0,0,0.65); border-radius:8px; border:1px solid var(--border-dim);">
-          <span>${a.email}</span>
-          ${a.email !== 'kapp.nikto@gmail.com' ? `<button class="btn btn-danger btn-sm" onclick="removeAdmin('${a.email}')">Odobrať</button>` : `<span class="badge badge-approved">Hlavný</span>`}
-        </div>
-      `).join("");
-    }
-
-    document.getElementById("add-admin-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("new-admin-email").value.trim().toLowerCase();
-      const { error } = await sb.from("admins").insert({ email });
-      if (error) return showMsg("admin-users-msg", "Chyba: " + error.message, "error");
-      showMsg("admin-users-msg", "Oprávnenie pridané pre " + email, "success");
-      e.target.reset();
-      loadAdminsList();
-    });
-
-    async function removeAdmin(email) {
-      const { error } = await sb.from("admins").delete().eq("email", email);
-      if (error) return alert("Chyba: " + error.message);
-      loadAdminsList();
-    }
-
-    async function loadAllApplications() {
-      const { data, error } = await sb
-        .from("applications")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      const list = document.getElementById("admin-list");
-      if (error) {
-        list.innerHTML = `<p style="color:#fca5a5;">Chyba: ${error.message}</p>`;
-        return;
-      }
-      if (!data || data.length === 0) {
-        list.innerHTML = `<p style="color:var(--muted);">Zatiaľ žiadne WL žiadosti.</p>`;
-        return;
-      }
-
-      list.innerHTML = data.map(a => `
-        <div class="app-item">
-          <div class="row">
-            <strong>${a.mc_nick} (${a.country})</strong>
-            <span class="badge badge-${a.status}">${a.status}</span>
-          </div>
-          <div style="font-size:0.88rem; color:var(--muted); margin-top:6px;">
-            Discord: ${a.discord} | Vek: ${a.age} | Aktivita: ${a.activity}<br/>
-            Skúsenosti: ${a.mc_hours}<br/>
-            Očakávania: ${a.expectations}
-          </div>
-          <div class="actions">
-            <button class="btn btn-sm" onclick="updateStatus('${a.id}', 'approved')">Prijať (povoliť WL)</button>
-            <button class="btn btn-danger btn-sm" onclick="updateStatus('${a.id}', 'rejected')">Zamietnuť</button>
-            <button class="btn btn-secondary btn-sm" onclick="updateStatus('${a.id}', 'pending')">Vrátiť na čakanie</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    async function updateStatus(id, status) {
-      const { error } = await sb.from("applications").update({ status }).eq("id", id);
-      if (error) alert("Chyba: " + error.message);
-      else loadAllApplications();
-    }
-
-    document.getElementById("refresh-admin").onclick = () => {
-      loadServerSettings();
-      loadAdminsList();
-      loadAllApplications();
-    };
-
-    async function loadUserUI() {
-      const { data: { session } } = await sb.auth.getSession();
-      if (!session) {
-        document.getElementById("auth-section").classList.remove("hidden");
-        document.getElementById("app-section").classList.add("hidden");
-        return;
-      }
-      document.getElementById("auth-section").classList.add("hidden");
-      document.getElementById("app-section").classList.remove("hidden");
-      document.getElementById("user-email").textContent = session.user.email;
-      loadMyApplication(session.user.id);
-      checkAdminAndLoad(session.user.email);
-    }
-
-    sb.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") {
-        document.getElementById("auth-section").classList.add("hidden");
-        document.getElementById("app-section").classList.add("hidden");
-        document.getElementById("reset-section").classList.remove("hidden");
-      } else {
-        loadUserUI();
-      }
-    });
-
-    loadUserUI();
-  </script>
-</body>
-</html>
+      const { data } = await sb.
