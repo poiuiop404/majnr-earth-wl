@@ -28,7 +28,7 @@
       align-items: center;
       padding: 24px 16px;
     }
-    .container { width: 100%; max-width: 720px; }
+    .container { width: 100%; max-width: 740px; }
     .header { text-align: center; margin-bottom: 24px; }
     .header img { width: 72px; height: 72px; border-radius: 16px; object-fit: cover; margin-bottom: 10px; border: 1px solid var(--border); }
     .header h1 { margin: 0; font-size: 1.75rem; }
@@ -63,7 +63,7 @@
       font-size: 0.95rem;
     }
     .pw-wrap { position: relative; }
-    .pw-wrap input { padding-right: 48px; }
+    .pw-wrap input { padding-right: 54px; }
     .peek-btn {
       position: absolute;
       right: 8px;
@@ -104,8 +104,17 @@
     .badge-approved { background: rgba(34,197,94,0.2); color: #86efac; }
     .badge-rejected { background: rgba(239,68,68,0.2); color: #fca5a5; }
     .app-item { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 12px; background: #0f172a; }
-    .actions { display: flex; gap: 8px; margin-top: 10px; }
+    .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .link-btn { background: none; border: none; color: #60a5fa; cursor: pointer; padding: 0; margin-top: 10px; font-size: 0.9rem; text-decoration: underline; }
+    .info-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 10px;
+      background: rgba(34,197,94,0.1);
+      border: 1px solid rgba(34,197,94,0.3);
+    }
+    .info-box a { color: #86efac; font-weight: 600; }
+    .divider { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
   </style>
 </head>
 <body>
@@ -174,6 +183,13 @@
           <span id="my-status-badge" class="badge"></span>
         </div>
         <p id="my-status-details" style="color:var(--muted); margin-bottom:0;"></p>
+        
+        <!-- ZOBRAZÍ SA LEN PO SCHVÁLENÍ -->
+        <div id="approved-info" class="info-box hidden">
+          <p style="margin:0 0 8px;"><strong>Gratulujeme! Si prijatý na server Majnr Earth.</strong></p>
+          <p style="margin:4px 0;"><strong>IP adresa servera:</strong> <span id="display-ip">Zatiaľ nebolo zadané</span></p>
+          <p style="margin:4px 0;"><strong>Modpack:</strong> <span id="display-modpack">Zatiaľ nebolo zadané</span></p>
+        </div>
       </div>
 
       <!-- FORMULÁR NA WL -->
@@ -223,9 +239,38 @@
       <!-- ADMIN PANEL (VIDÍ LEN ADMIN) -->
       <div id="admin-section" class="card hidden">
         <div class="row">
-          <h2 style="margin:0;">Admin panel – Správa Whitelistu</h2>
+          <h2 style="margin:0;">Admin panel</h2>
           <button id="refresh-admin" class="btn btn-secondary btn-sm" type="button">Obnoviť</button>
         </div>
+
+        <!-- NASTAVENIA SERVERA (IP a MODPACK) -->
+        <h3 style="margin-bottom:4px;">Informácie pre prijatých hráčov</h3>
+        <form id="settings-form">
+          <label for="setting-ip">IP adresa servera</label>
+          <input id="setting-ip" placeholder="Napr. mc.majnrearth.sk (môže byť prázdne)" />
+
+          <label for="setting-modpack">Odkaz na modpack (URL)</label>
+          <input id="setting-modpack" placeholder="Napr. https://... (môže byť prázdne)" />
+
+          <button class="btn btn-secondary" type="submit">Uložiť IP a modpack</button>
+        </form>
+        <div id="settings-msg" class="msg"></div>
+
+        <hr class="divider" />
+
+        <!-- SPRÁVA ADMINOV -->
+        <h3 style="margin-bottom:4px;">Oprávnenia (kto môže prijímať / zamietať WL)</h3>
+        <form id="add-admin-form" class="row" style="margin-top:8px;">
+          <input id="new-admin-email" type="email" required placeholder="e-mail kamoša@gmail.com" style="flex:1;" />
+          <button class="btn btn-sm" type="submit">Pridať admina</button>
+        </form>
+        <div id="admin-users-list" style="margin-top:10px;"></div>
+        <div id="admin-users-msg" class="msg"></div>
+
+        <hr class="divider" />
+
+        <!-- ZOZNAM WL ŽIADOSTÍ -->
+        <h3 style="margin-bottom:4px;">Žiadosti o Whitelist</h3>
         <div id="admin-list"></div>
       </div>
     </div>
@@ -288,7 +333,7 @@
       }
 
       const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) return showMsg("auth-msg", error.message, "error");
+      if (error) return showMsg("auth-msg", "Chyba prihlásenia: " + error.message, "error");
     });
 
     document.getElementById("reset-form").addEventListener("submit", async (e) => {
@@ -335,9 +380,28 @@
 
       const { error } = await sb.from("applications").insert(payload);
       if (error) return showMsg("wl-msg", "Chyba pri odosielaní: " + error.message, "error");
-      showMsg("wl-msg", "WL žiadosť bola odoslaná! Čaká na schválenie.", "success");
+      showMsg("wl-msg", "WL žiadosť bola odoslaná! Čaká na vyjadrenie.", "success");
       e.target.reset();
       loadMyApplication(user.id);
+    });
+
+    async function loadServerSettings() {
+      const { data } = await sb.from("settings").select("*").eq("id", 1).maybeSingle();
+      if (!data) return { server_ip: "", modpack_url: "" };
+      document.getElementById("setting-ip").value = data.server_ip || "";
+      document.getElementById("setting-modpack").value = data.modpack_url || "";
+      return data;
+    }
+
+    document.getElementById("settings-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const server_ip = document.getElementById("setting-ip").value.trim();
+      const modpack_url = document.getElementById("setting-modpack").value.trim();
+      const { error } = await sb.from("settings").update({ server_ip, modpack_url }).eq("id", 1);
+      if (error) return showMsg("settings-msg", "Chyba: " + error.message, "error");
+      showMsg("settings-msg", "Nastavenia servera boli uložené.", "success");
+      const { data: { user } } = await sb.auth.getUser();
+      if (user) loadMyApplication(user.id);
     });
 
     async function loadMyApplication(userId) {
@@ -349,6 +413,7 @@
         .limit(1);
 
       const card = document.getElementById("my-status-card");
+      const approvedBox = document.getElementById("approved-info");
       if (!data || data.length === 0) {
         card.classList.add("hidden");
         return;
@@ -358,8 +423,8 @@
       card.classList.remove("hidden");
       const badge = document.getElementById("my-status-badge");
       const map = {
-        pending: ["Čaká na schválenie", "badge-pending"],
-        approved: ["Schválené (máš WL)", "badge-approved"],
+        pending: ["Čaká na vyjadrenie", "badge-pending"],
+        approved: ["Prijatý (máš WL)", "badge-approved"],
         rejected: ["Zamietnuté", "badge-rejected"]
       };
       const [label, cls] = map[app.status] || [app.status, "badge-pending"];
@@ -367,6 +432,20 @@
       badge.className = "badge " + cls;
       document.getElementById("my-status-details").textContent =
         `Nick: ${app.mc_nick} | Discord: ${app.discord} | Štát: ${app.country}`;
+
+      if (app.status === "approved") {
+        const s = await loadServerSettings();
+        approvedBox.classList.remove("hidden");
+        document.getElementById("display-ip").textContent = s.server_ip || "Zatiaľ nebolo pridané";
+        const mpEl = document.getElementById("display-modpack");
+        if (s.modpack_url) {
+          mpEl.innerHTML = `<a href="${s.modpack_url}" target="_blank" rel="noopener">Stiahnuť modpack</a>`;
+        } else {
+          mpEl.textContent = "Zatiaľ nebolo pridané";
+        }
+      } else {
+        approvedBox.classList.add("hidden");
+      }
     }
 
     async function checkAdminAndLoad(email) {
@@ -382,7 +461,37 @@
         return;
       }
       section.classList.remove("hidden");
+      loadServerSettings();
+      loadAdminsList();
       loadAllApplications();
+    }
+
+    async function loadAdminsList() {
+      const { data } = await sb.from("admins").select("email").order("email");
+      const list = document.getElementById("admin-users-list");
+      if (!data) return;
+      list.innerHTML = data.map(a => `
+        <div class="row" style="margin-top:6px; padding:6px 10px; background:#0f172a; border-radius:8px; border:1px solid var(--border);">
+          <span>${a.email}</span>
+          ${a.email !== 'kapp.nikto@gmail.com' ? `<button class="btn btn-danger btn-sm" onclick="removeAdmin('${a.email}')">Odobrať</button>` : `<span class="badge badge-approved">Hlavný</span>`}
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("add-admin-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("new-admin-email").value.trim().toLowerCase();
+      const { error } = await sb.from("admins").insert({ email });
+      if (error) return showMsg("admin-users-msg", "Chyba: " + error.message, "error");
+      showMsg("admin-users-msg", "Oprávnenie pridané pre " + email, "success");
+      e.target.reset();
+      loadAdminsList();
+    });
+
+    async function removeAdmin(email) {
+      const { error } = await sb.from("admins").delete().eq("email", email);
+      if (error) return alert("Chyba: " + error.message);
+      loadAdminsList();
     }
 
     async function loadAllApplications() {
@@ -413,9 +522,9 @@
             Očakávania: ${a.expectations}
           </div>
           <div class="actions">
-            <button class="btn btn-sm" onclick="updateStatus('${a.id}', 'approved')">Schváliť WL</button>
+            <button class="btn btn-sm" onclick="updateStatus('${a.id}', 'approved')">Prijať (povoliť WL)</button>
             <button class="btn btn-danger btn-sm" onclick="updateStatus('${a.id}', 'rejected')">Zamietnuť</button>
-            <button class="btn btn-secondary btn-sm" onclick="updateStatus('${a.id}', 'pending')">Vrátiť na pending</button>
+            <button class="btn btn-secondary btn-sm" onclick="updateStatus('${a.id}', 'pending')">Vrátiť na čakanie</button>
           </div>
         </div>
       `).join("");
@@ -427,7 +536,11 @@
       else loadAllApplications();
     }
 
-    document.getElementById("refresh-admin").onclick = loadAllApplications;
+    document.getElementById("refresh-admin").onclick = () => {
+      loadServerSettings();
+      loadAdminsList();
+      loadAllApplications();
+    };
 
     async function loadUserUI() {
       const { data: { session } } = await sb.auth.getSession();
