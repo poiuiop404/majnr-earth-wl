@@ -276,7 +276,7 @@
 
         <div id="approved-info" class="info-box hidden">
           <p style="margin:0 0 8px;"><strong>Gratulujeme! Si prijatý na server Majnr Earth.</strong></p>
-          <p style="margin:4px 0;"><strong>Štát:</strong> <span id="display-country">Zatiaľ nebolo pridané</span></p>
+          <p style="margin:4px 0;"><strong>Štát:</strong> <span id="display-country">Výber štátov je momentálne uzatvorený</span></p>
           <p style="margin:4px 0;"><strong>IP adresa servera:</strong> <span id="display-ip">Zatiaľ nebolo zadané</span></p>
           <p style="margin:4px 0;"><strong>Modpack:</strong> <span id="display-modpack">Zatiaľ nebolo zadané</span></p>
         </div>
@@ -285,11 +285,11 @@
       <div id="wl-closed-card" class="card hidden">
         <h2 style="margin-top:0;">Žiadosť o Whitelist</h2>
         <div class="closed-box">
-          <strong>Uzatvorené</strong> – prihlasovanie na whitelist je momentálne zatvorené, kým sa neotvorí server.
+          <strong>Uzatvorené</strong> – prihlasovanie na whitelist je momentálne zatvorené.
         </div>
       </div>
 
-      <div id="wl-form-card" class="card hidden">
+      <div id="wl-form-card" class="card">
         <h2 style="margin-top:0;">Žiadosť o Whitelist</h2>
         <form id="wl-form">
           <div class="nick-row">
@@ -336,12 +336,18 @@
           <button id="refresh-admin" class="btn btn-secondary btn-sm" type="button">Obnoviť</button>
         </div>
 
-        <h3 style="margin-bottom:4px;">Informácie pre prijatých hráčov & stav WL</h3>
+        <h3 style="margin-bottom:4px;">Stav WL, výberu štátov a informácie pre hráčov</h3>
         <form id="settings-form">
-          <label for="setting-wl-open">Stav whitelistu</label>
+          <label for="setting-wl-open">WL prihlasovanie</label>
           <select id="setting-wl-open">
-            <option value="false">Uzatvorené (server ešte nie je otvorený)</option>
             <option value="true">Otvorené (hráči môžu podávať WL)</option>
+            <option value="false">Uzatvorené</option>
+          </select>
+
+          <label for="setting-country-open">Výber štátov</label>
+          <select id="setting-country-open">
+            <option value="false">Uzatvorené (zobrazí sa info o uzatvorení)</option>
+            <option value="true">Otvorené (zobrazí sa pridelený štát)</option>
           </select>
 
           <label for="setting-ip">IP adresa servera</label>
@@ -503,32 +509,41 @@
       loadMyApplication(user.id);
     });
 
+    function applyWlVisibility(wlOpen) {
+      document.getElementById("wl-form-card").classList.toggle("hidden", !wlOpen);
+      document.getElementById("wl-closed-card").classList.toggle("hidden", wlOpen);
+    }
+
     async function loadServerSettings() {
       const { data } = await sb.from("settings").select("*").eq("id", 1).maybeSingle();
       const settings = {
-        wl_open: Boolean(data?.wl_open),
+        wl_open: data?.wl_open === undefined ? true : Boolean(data.wl_open),
+        country_selection_open: Boolean(data?.country_selection_open),
         server_ip: data?.server_ip || "",
         modpack_url: data?.modpack_url || ""
       };
       document.getElementById("setting-wl-open").value = String(settings.wl_open);
+      document.getElementById("setting-country-open").value = String(settings.country_selection_open);
       document.getElementById("setting-ip").value = settings.server_ip;
       document.getElementById("setting-modpack").value = settings.modpack_url;
 
-      document.getElementById("wl-form-card").classList.toggle("hidden", !settings.wl_open);
-      document.getElementById("wl-closed-card").classList.toggle("hidden", settings.wl_open);
+      applyWlVisibility(settings.wl_open);
       return settings;
     }
 
     document.getElementById("settings-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const wl_open = document.getElementById("setting-wl-open").value === "true";
+      const country_selection_open = document.getElementById("setting-country-open").value === "true";
       const server_ip = document.getElementById("setting-ip").value.trim();
       const modpack_url = document.getElementById("setting-modpack").value.trim();
-      const { error } = await sb.from("settings").update({ wl_open, server_ip, modpack_url }).eq("id", 1);
+      const { error } = await sb
+        .from("settings")
+        .update({ wl_open, country_selection_open, server_ip, modpack_url })
+        .eq("id", 1);
       if (error) return showMsg("settings-msg", "Chyba: " + error.message, "error");
       showMsg("settings-msg", "Nastavenia boli uložené.", "success");
-      document.getElementById("wl-form-card").classList.toggle("hidden", !wl_open);
-      document.getElementById("wl-closed-card").classList.toggle("hidden", wl_open);
+      applyWlVisibility(wl_open);
       const { data: { user } } = await sb.auth.getUser();
       if (user) loadMyApplication(user.id);
     });
@@ -566,7 +581,9 @@
       if (app.status === "approved") {
         const s = await loadServerSettings();
         approvedBox.classList.remove("hidden");
-        document.getElementById("display-country").textContent = app.assigned_country || "Zatiaľ nebolo pridané";
+        document.getElementById("display-country").textContent = s.country_selection_open
+          ? (app.assigned_country || "Zatiaľ nebolo pridané")
+          : "Výber štátov je momentálne uzatvorený";
         document.getElementById("display-ip").textContent = s.server_ip || "Zatiaľ nebolo pridané";
         const mpEl = document.getElementById("display-modpack");
         const safeUrl = /^https?:\/\//i.test(s.modpack_url || "") ? s.modpack_url : "";
@@ -712,7 +729,7 @@
         meta.append(line1, br1, line2);
 
         const countryInput = document.createElement("input");
-        countryInput.placeholder = "Pridelený štát (zobrazí sa po prijatí)";
+        countryInput.placeholder = "Pridelený štát (zobrazí sa po otvorení výberu štátov)";
         countryInput.value = a.assigned_country || "";
         countryInput.style.marginTop = "10px";
 
