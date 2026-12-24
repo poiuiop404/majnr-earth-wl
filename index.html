@@ -373,6 +373,24 @@
         <hr class="divider" />
 
         <h3 style="margin-bottom:4px;">Žiadosti o Whitelist</h3>
+        <div class="row" style="margin-top:8px; gap:8px;">
+          <input id="admin-search" type="search" placeholder="Hľadať (nick, discord, štát, text...)" style="flex:2; min-width:200px;" />
+          <select id="admin-status-filter" style="flex:1; min-width:150px;">
+            <option value="all">Všetky stavy</option>
+            <option value="pending">Čaká na vyjadrenie</option>
+            <option value="approved">Prijatý</option>
+            <option value="rejected">Zamietnutý</option>
+          </select>
+          <select id="admin-sort" style="flex:1; min-width:170px;">
+            <option value="date_desc">Dátum zápisu (najnovšie)</option>
+            <option value="date_asc">Dátum zápisu (najstaršie)</option>
+            <option value="age_asc">Vek (od najmladších)</option>
+            <option value="age_desc">Vek (od najstarších)</option>
+            <option value="nick_asc">Abecedne (A → Z)</option>
+            <option value="nick_desc">Abecedne (Z → A)</option>
+          </select>
+        </div>
+        <div id="admin-count" style="font-size:0.85rem; color:var(--muted); margin-top:8px;"></div>
         <div id="admin-list"></div>
       </div>
     </div>
@@ -386,6 +404,7 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let mode = "login";
+    let allApplications = [];
 
     function headUrlForNick(nick) {
       const clean = (nick || "").trim();
@@ -498,7 +517,7 @@
         age: parseInt(document.getElementById("age").value, 10),
         activity: document.getElementById("activity").value.trim(),
         expectations: document.getElementById("expectations").value.trim(),
-        status: "pending"
+        wl_status: "pending"
       };
 
       const { error } = await sb.from("applications").insert(payload);
@@ -564,6 +583,7 @@
       }
 
       const app = data[0];
+      const wlState = app.wl_status || "pending";
       card.classList.remove("hidden");
       myHeadImg.src = headUrlForNick(app.mc_nick);
 
@@ -573,12 +593,12 @@
         approved: ["Prijatý (máš WL)", "badge-approved"],
         rejected: ["Zamietnuté", "badge-rejected"]
       };
-      const [label, cls] = map[app.status] || [app.status, "badge-pending"];
+      const [label, cls] = map[wlState] || [wlState, "badge-pending"];
       badge.textContent = label;
       badge.className = "badge " + cls;
       document.getElementById("my-status-details").textContent = `Nick: ${app.mc_nick} | Discord: ${app.discord}`;
 
-      if (app.status === "approved") {
+      if (wlState === "approved") {
         const s = await loadServerSettings();
         approvedBox.classList.remove("hidden");
         document.getElementById("display-country").textContent = s.country_selection_open
@@ -670,31 +690,71 @@
       loadAdminsList();
     }
 
-    async function loadAllApplications() {
-      const { data, error } = await sb
-        .from("applications")
-        .select("*")
-        .order("created_at", { ascending: false });
+    function getFilteredAndSortedApplications() {
+      const q = (document.getElementById("admin-search")?.value || "").trim().toLowerCase();
+      const statusFilter = document.getElementById("admin-status-filter")?.value || "all";
+      const sortBy = document.getElementById("admin-sort")?.value || "date_desc";
 
+      const filtered = allApplications.filter((a) => {
+        const wlState = a.wl_status || "pending";
+        if (statusFilter !== "all" && wlState !== statusFilter) return false;
+        if (!q) return true;
+        const hay = [
+          a.mc_nick,
+          a.discord,
+          a.activity,
+          a.expectations,
+          a.assigned_country,
+          String(a.age ?? "")
+        ]
+          .join(" ")
+          .toLowerCase();
+        return hay.includes(q);
+      });
+
+      filtered.sort((a, b) => {
+        switch (sortBy) {
+          case "date_asc":
+            return new Date(a.created_at) - new Date(b.created_at);
+          case "age_asc":
+            return (Number(a.age) || 0) - (Number(b.age) || 0);
+          case "age_desc":
+            return (Number(b.age) || 0) - (Number(a.age) || 0);
+          case "nick_asc":
+            return (a.mc_nick || "").localeCompare(b.mc_nick || "", "sk", { sensitivity: "base" });
+          case "nick_desc":
+            return (b.mc_nick || "").localeCompare(a.mc_nick || "", "sk", { sensitivity: "base" });
+          case "date_desc":
+          default:
+            return new Date(b.created_at) - new Date(a.created_at);
+        }
+      });
+
+      return filtered;
+    }
+
+    function renderApplications() {
       const list = document.getElementById("admin-list");
-      list.replaceChildren();
+      const countEl = document.getElementById("admin-count");
+      const rows = getFilteredAndSortedApplications();
 
-      if (error) {
-        const p = document.createElement("p");
-        p.style.color = "#fca5a5";
-        p.textContent = "Chyba: " + error.message;
-        list.appendChild(p);
-        return;
+      list.replaceChildren();
+      if (countEl) {
+        countEl.textContent = `Zobrazené: ${rows.length} / ${allApplications.length}`;
       }
-      if (!data || data.length === 0) {
+
+      if (rows.length === 0) {
         const p = document.createElement("p");
         p.style.color = "var(--muted)";
-        p.textContent = "Zatiaľ žiadne WL žiadosti.";
+        p.textContent = allApplications.length === 0
+          ? "Zatiaľ žiadne WL žiadosti."
+          : "Žiadna žiadosť nezodpovedá filtru.";
         list.appendChild(p);
         return;
       }
 
-      data.forEach((a) => {
+      rows.forEach((a) => {
+        const wlState = a.wl_status || "pending";
         const item = document.createElement("div");
         item.className = "app-item";
 
@@ -716,14 +776,17 @@
         left.append(head, title);
 
         const badge = document.createElement("span");
-        badge.className = `badge badge-${a.status}`;
-        badge.textContent = a.status;
+        badge.className = `badge badge-${wlState}`;
+        badge.textContent = wlState;
 
         topRow.append(left, badge);
 
+        const dateStr = a.created_at ? new Date(a.created_at).toLocaleString("sk-SK") : "—";
         const meta = document.createElement("div");
         meta.style.cssText = "font-size:0.88rem; color:var(--muted); margin-top:8px;";
-        const line1 = document.createTextNode(`Discord: ${a.discord} | Vek: ${a.age} | Aktivita: ${a.activity}`);
+        const line1 = document.createTextNode(
+          `Zapísané: ${dateStr} | Discord: ${a.discord} | Vek: ${a.age} | Aktivita: ${a.activity}`
+        );
         const br1 = document.createElement("br");
         const line2 = document.createTextNode(`Očakávania: ${a.expectations}`);
         meta.append(line1, br1, line2);
@@ -760,14 +823,38 @@
       });
     }
 
-    async function updateStatus(id, status, assigned_country) {
+    async function loadAllApplications() {
+      const { data, error } = await sb
+        .from("applications")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      const list = document.getElementById("admin-list");
+      if (error) {
+        list.replaceChildren();
+        const p = document.createElement("p");
+        p.style.color = "#fca5a5";
+        p.textContent = "Chyba: " + error.message;
+        list.appendChild(p);
+        return;
+      }
+
+      allApplications = data || [];
+      renderApplications();
+    }
+
+    async function updateStatus(id, wl_status, assigned_country) {
       const { error } = await sb
         .from("applications")
-        .update({ status, assigned_country })
+        .update({ wl_status, assigned_country })
         .eq("id", id);
       if (error) alert("Chyba: " + error.message);
       else loadAllApplications();
     }
+
+    document.getElementById("admin-search").addEventListener("input", renderApplications);
+    document.getElementById("admin-status-filter").addEventListener("change", renderApplications);
+    document.getElementById("admin-sort").addEventListener("change", renderApplications);
 
     document.getElementById("refresh-admin").onclick = () => {
       loadServerSettings();
