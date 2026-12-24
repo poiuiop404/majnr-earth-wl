@@ -359,10 +359,10 @@
 
         <hr class="divider" />
 
-        <h3 style="margin-bottom:4px;">Oprávnenia (kto môže prijímať / zamietať WL)</h3>
+        <h3 style="margin-bottom:4px;">Oprávnenie na WL</h3>
         <form id="add-admin-form" class="row" style="margin-top:8px;">
-          <input id="new-admin-email" type="email" required placeholder="e-mail kamoša@gmail.com" style="flex:1;" />
-          <button class="btn btn-sm" type="submit">Pridať admina</button>
+          <input id="new-admin-discord" type="text" required placeholder="Discord nick (napr. @kamos)" style="flex:1;" />
+          <button class="btn btn-sm" type="submit">Pridať</button>
         </form>
         <div id="admin-users-list" style="margin-top:10px;"></div>
         <div id="admin-users-msg" class="msg"></div>
@@ -638,7 +638,7 @@
     }
 
     async function loadAdminsList() {
-      const { data } = await sb.from("admins").select("email").order("email");
+      const { data } = await sb.from("admins").select("email, discord_nick").order("email");
       const list = document.getElementById("admin-users-list");
       if (!data) return;
 
@@ -650,7 +650,7 @@
           "margin-top:6px; padding:6px 10px; background:rgba(10,10,10,0.88); border-radius:8px; border:1px solid var(--border-dim);";
 
         const span = document.createElement("span");
-        span.textContent = a.email;
+        span.textContent = a.discord_nick || a.email;
         row.appendChild(span);
 
         if (a.email !== "kapp.nikto@gmail.com") {
@@ -673,10 +673,17 @@
 
     document.getElementById("add-admin-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const email = document.getElementById("new-admin-email").value.trim().toLowerCase();
-      const { error } = await sb.from("admins").insert({ email });
+      const raw = document.getElementById("new-admin-discord").value.trim();
+      const isEmail = raw.includes("@") && raw.includes(".");
+      const normalizedDiscord = raw.startsWith("@") ? raw.toLowerCase() : `@${raw.toLowerCase()}`;
+
+      const row = isEmail
+        ? { email: raw.toLowerCase(), discord_nick: "" }
+        : { email: `dc:${normalizedDiscord.slice(1)}@local.invalid`, discord_nick: normalizedDiscord };
+
+      const { error } = await sb.from("admins").insert(row);
       if (error) return showMsg("admin-users-msg", "Chyba: " + error.message, "error");
-      showMsg("admin-users-msg", "Oprávnenie pridané pre " + email, "success");
+      showMsg("admin-users-msg", "Oprávnenie pridané pre " + (isEmail ? raw : normalizedDiscord), "success");
       e.target.reset();
       loadAdminsList();
     });
