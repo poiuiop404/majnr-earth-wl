@@ -164,6 +164,17 @@
     .btn-secondary:hover { background: rgba(250, 204, 21, 0.18); }
     .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
     .btn-sm { width: auto; margin-top: 0; padding: 6px 12px; font-size: 0.85rem; }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      line-height: 1;
+      border-radius: 8px;
+    }
     .msg { margin-top: 12px; font-size: 0.9rem; padding: 10px; border-radius: 8px; display: none; }
     .msg.error { display: block; background: rgba(239,68,68,0.25); color: #fca5a5; border: 1px solid rgba(239,68,68,0.5); }
     .msg.success { display: block; background: rgba(34,197,94,0.25); color: #86efac; border: 1px solid rgba(34,197,94,0.5); }
@@ -202,6 +213,52 @@
       color: #fde047;
     }
     .divider { border: 0; border-top: 1px solid var(--border-dim); margin: 20px 0; }
+
+    /* Modal pre profil a zmenu hesla */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(12, 12, 12, 0.96);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 0 32px rgba(250, 204, 21, 0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .profile-field {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-dim);
+      background: rgba(18, 18, 18, 0.9);
+    }
+    .profile-field small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-bottom: 3px;
+    }
+    .profile-field.full { grid-column: 1 / -1; }
+    @media (max-width: 520px) {
+      .profile-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -257,7 +314,10 @@
           <div>
             <strong>Prihlásený ako:</strong> <span id="user-email"></span>
           </div>
-          <button id="logout-btn" class="btn btn-secondary btn-sm" type="button">Odhlásiť sa</button>
+          <div class="row" style="gap:8px;">
+            <button id="settings-modal-btn" class="btn btn-secondary icon-btn" type="button" title="Profil a nastavenia" aria-label="Profil a nastavenia">⚙</button>
+            <button id="logout-btn" class="btn btn-secondary btn-sm" type="button">Odhlásiť sa</button>
+          </div>
         </div>
       </div>
 
@@ -319,19 +379,6 @@
           <button class="btn" type="submit">Odoslať WL žiadosť</button>
         </form>
         <div id="wl-msg" class="msg"></div>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-top:0;">Zmena hesla</h3>
-        <form id="change-pw-form">
-          <label for="profile-new-pw">Nové heslo</label>
-          <div class="pw-wrap">
-            <input id="profile-new-pw" type="password" required minlength="6" placeholder="Minimálne 6 znakov" />
-            <button type="button" class="peek-btn" aria-pressed="false" aria-label="Show password" onclick="togglePw('profile-new-pw', this)">Show</button>
-          </div>
-          <button class="btn btn-secondary" type="submit">Zmeniť heslo</button>
-        </form>
-        <div id="change-pw-msg" class="msg"></div>
       </div>
 
       <div id="admin-section" class="card hidden">
@@ -400,6 +447,70 @@
     </div>
   </div>
 
+  <!-- Modál: Profil a Zmena hesla -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="row">
+        <h2 id="modal-title" style="margin:0;">Nastavenia účtu</h2>
+        <button id="close-modal-btn" class="btn btn-secondary btn-sm" type="button" aria-label="Zavrieť">✕</button>
+      </div>
+
+      <div class="tabs" style="margin-top:14px;">
+        <button id="modal-tab-profile" class="tab-btn active" type="button">Môj profil</button>
+        <button id="modal-tab-password" class="tab-btn" type="button">Zmena hesla</button>
+      </div>
+
+      <div id="modal-panel-profile">
+        <div class="row" style="gap:12px;">
+          <img id="profile-mc-head" class="mc-head" src="https://minotar.net/helm/Steve/64" alt="MC hlava" />
+          <div>
+            <div style="font-weight:700;" id="profile-email">—</div>
+            <div style="font-size:0.85rem; color:var(--muted);" id="profile-wl-state">Žiadosť ešte nebola podaná</div>
+          </div>
+        </div>
+
+        <div id="profile-app-details" class="profile-grid hidden">
+          <div class="profile-field">
+            <small>Minecraft nick</small>
+            <strong id="profile-mc-nick">—</strong>
+          </div>
+          <div class="profile-field">
+            <small>Discord</small>
+            <strong id="profile-discord">—</strong>
+          </div>
+          <div class="profile-field">
+            <small>Vek</small>
+            <strong id="profile-age">—</strong>
+          </div>
+          <div class="profile-field">
+            <small>Aktivita</small>
+            <strong id="profile-activity">—</strong>
+          </div>
+          <div class="profile-field full">
+            <small>Očakávania</small>
+            <span id="profile-expectations">—</span>
+          </div>
+          <div class="profile-field full">
+            <small>Pridelený štát</small>
+            <strong id="profile-country">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <div id="modal-panel-password" class="hidden">
+        <form id="change-pw-form">
+          <label for="profile-new-pw">Nové heslo</label>
+          <div class="pw-wrap">
+            <input id="profile-new-pw" type="password" required minlength="6" placeholder="Minimálne 6 znakov" />
+            <button type="button" class="peek-btn" aria-pressed="false" aria-label="Show password" onclick="togglePw('profile-new-pw', this)">Show</button>
+          </div>
+          <button class="btn btn-secondary" type="submit">Zmeniť heslo</button>
+        </form>
+        <div id="change-pw-msg" class="msg"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = "https://iqkdvnwhuvnaaslnqqjz.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_7nwsfgvDO2j_teYPFmByZA_K0kRY1Fr";
@@ -411,6 +522,8 @@
     let allApplications = [];
     let hasSubmittedApplication = false;
     let currentWlOpen = true;
+    let currentUserEmail = "";
+    let latestMyApp = null;
 
     function headUrlForNick(nick) {
       const clean = (nick || "").trim();
@@ -426,8 +539,10 @@
     const nickInput = document.getElementById("mc_nick");
     const avatarPreview = document.getElementById("mc-avatar-preview");
     const myHeadImg = document.getElementById("my-mc-head");
+    const profileHeadImg = document.getElementById("profile-mc-head");
     bindHeadFallback(avatarPreview);
     bindHeadFallback(myHeadImg);
+    bindHeadFallback(profileHeadImg);
 
     nickInput.addEventListener("input", () => {
       avatarPreview.src = headUrlForNick(nickInput.value);
@@ -447,6 +562,67 @@
       el.textContent = text;
       el.className = "msg " + type;
     }
+
+    /* Modál logika */
+    const settingsModal = document.getElementById("settings-modal");
+    function setModalTab(tab) {
+      const isProfile = tab === "profile";
+      document.getElementById("modal-tab-profile").classList.toggle("active", isProfile);
+      document.getElementById("modal-tab-password").classList.toggle("active", !isProfile);
+      document.getElementById("modal-panel-profile").classList.toggle("hidden", !isProfile);
+      document.getElementById("modal-panel-password").classList.toggle("hidden", isProfile);
+    }
+
+    function renderProfileModal() {
+      document.getElementById("profile-email").textContent = currentUserEmail || "—";
+      const detailsEl = document.getElementById("profile-app-details");
+      const stateEl = document.getElementById("profile-wl-state");
+
+      if (!latestMyApp) {
+        profileHeadImg.src = DEFAULT_HEAD;
+        stateEl.textContent = "WL žiadosť ešte nebola podaná";
+        detailsEl.classList.add("hidden");
+        return;
+      }
+
+      const labels = {
+        pending: "Stav: Čaká na vyjadrenie",
+        approved: "Stav: Prijatý (máš WL)",
+        rejected: "Stav: Zamietnuté"
+      };
+      profileHeadImg.src = headUrlForNick(latestMyApp.mc_nick);
+      stateEl.textContent = labels[latestMyApp.wl_status] || `Stav: ${latestMyApp.wl_status}`;
+      detailsEl.classList.remove("hidden");
+      document.getElementById("profile-mc-nick").textContent = latestMyApp.mc_nick || "—";
+      document.getElementById("profile-discord").textContent = latestMyApp.discord || "—";
+      document.getElementById("profile-age").textContent = latestMyApp.age ?? "—";
+      document.getElementById("profile-activity").textContent = latestMyApp.activity || "—";
+      document.getElementById("profile-expectations").textContent = latestMyApp.expectations || "—";
+      document.getElementById("profile-country").textContent = latestMyApp.assigned_country || "Zatiaľ nepridelený";
+    }
+
+    function openSettingsModal() {
+      renderProfileModal();
+      setModalTab("profile");
+      document.getElementById("change-pw-msg").className = "msg";
+      settingsModal.classList.remove("hidden");
+    }
+
+    function closeSettingsModal() {
+      settingsModal.classList.add("hidden");
+    }
+
+    document.getElementById("settings-modal-btn").onclick = openSettingsModal;
+    document.getElementById("close-modal-btn").onclick = closeSettingsModal;
+    document.getElementById("modal-tab-profile").onclick = () => setModalTab("profile");
+    document.getElementById("modal-tab-password").onclick = () => setModalTab("password");
+
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) closeSettingsModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !settingsModal.classList.contains("hidden")) closeSettingsModal();
+    });
 
     function setAuthMode(newMode) {
       mode = newMode;
@@ -508,6 +684,7 @@
     });
 
     document.getElementById("logout-btn").onclick = async () => {
+      closeSettingsModal();
       await sb.auth.signOut();
     };
 
@@ -595,15 +772,17 @@
       const approvedBox = document.getElementById("approved-info");
       if (!data || data.length === 0) {
         hasSubmittedApplication = false;
+        latestMyApp = null;
         card.classList.add("hidden");
         applyWlVisibility(currentWlOpen);
         return;
       }
 
       hasSubmittedApplication = true;
+      latestMyApp = data[0];
       applyWlVisibility(currentWlOpen);
 
-      const app = data[0];
+      const app = latestMyApp;
       const wlState = app.wl_status || "pending";
       card.classList.remove("hidden");
       myHeadImg.src = headUrlForNick(app.mc_nick);
@@ -895,15 +1074,18 @@
       const { data: { session } } = await sb.auth.getSession();
       if (!session) {
         hasSubmittedApplication = false;
+        latestMyApp = null;
+        currentUserEmail = "";
         document.getElementById("auth-section").classList.remove("hidden");
         document.getElementById("app-section").classList.add("hidden");
         return;
       }
+      currentUserEmail = session.user.email || "";
       document.getElementById("auth-section").classList.add("hidden");
       document.getElementById("app-section").classList.remove("hidden");
-      document.getElementById("user-email").textContent = session.user.email;
+      document.getElementById("user-email").textContent = currentUserEmail;
       await loadMyApplication(session.user.id);
-      await checkAdminAndLoad(session.user.email);
+      await checkAdminAndLoad(currentUserEmail);
     }
 
     sb.auth.onAuthStateChange((event) => {
