@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Majnr Earth</title>
+  <link rel="icon" href="data:," />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -33,7 +34,6 @@
       overflow-x: hidden;
     }
 
-    /* Transparentné logo na pozadí bez deformácie + plynulý prechod do okolia */
     body::before {
       content: "";
       position: fixed;
@@ -346,15 +346,6 @@
 
     let mode = "login";
 
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """)
-        .replace(/'/g, "'");
-    }
-
     function togglePw(inputId, btn) {
       const el = document.getElementById(inputId);
       const isPw = el.type === "password";
@@ -548,17 +539,34 @@
       const { data } = await sb.from("admins").select("email").order("email");
       const list = document.getElementById("admin-users-list");
       if (!data) return;
-      list.innerHTML = data.map(a => {
-        const safeEmail = escapeHtml(a.email);
-        return `
-          <div class="row" style="margin-top:6px; padding:6px 10px; background:rgba(10,10,10,0.88); border-radius:8px; border:1px solid var(--border-dim);">
-            <span>${safeEmail}</span>
-            ${a.email !== 'kapp.nikto@gmail.com'
-              ? `<button class="btn btn-danger btn-sm" onclick="removeAdmin('${safeEmail}')">Odobrať</button>`
-              : `<span class="badge badge-approved">Hlavný</span>`}
-          </div>
-        `;
-      }).join("");
+
+      list.replaceChildren();
+      data.forEach((a) => {
+        const row = document.createElement("div");
+        row.className = "row";
+        row.style.cssText =
+          "margin-top:6px; padding:6px 10px; background:rgba(10,10,10,0.88); border-radius:8px; border:1px solid var(--border-dim);";
+
+        const span = document.createElement("span");
+        span.textContent = a.email;
+        row.appendChild(span);
+
+        if (a.email !== "kapp.nikto@gmail.com") {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn-danger btn-sm";
+          btn.textContent = "Odobrať";
+          btn.addEventListener("click", () => removeAdmin(a.email));
+          row.appendChild(btn);
+        } else {
+          const badge = document.createElement("span");
+          badge.className = "badge badge-approved";
+          badge.textContent = "Hlavný";
+          row.appendChild(badge);
+        }
+
+        list.appendChild(row);
+      });
     }
 
     document.getElementById("add-admin-form").addEventListener("submit", async (e) => {
@@ -584,33 +592,75 @@
         .order("created_at", { ascending: false });
 
       const list = document.getElementById("admin-list");
+      list.replaceChildren();
+
       if (error) {
-        list.innerHTML = `<p style="color:#fca5a5;">Chyba: ${escapeHtml(error.message)}</p>`;
+        const p = document.createElement("p");
+        p.style.color = "#fca5a5";
+        p.textContent = "Chyba: " + error.message;
+        list.appendChild(p);
         return;
       }
       if (!data || data.length === 0) {
-        list.innerHTML = `<p style="color:var(--muted);">Zatiaľ žiadne WL žiadosti.</p>`;
+        const p = document.createElement("p");
+        p.style.color = "var(--muted)";
+        p.textContent = "Zatiaľ žiadne WL žiadosti.";
+        list.appendChild(p);
         return;
       }
 
-      list.innerHTML = data.map(a => `
-        <div class="app-item">
-          <div class="row">
-            <strong>${escapeHtml(a.mc_nick)} (${escapeHtml(a.country)})</strong>
-            <span class="badge badge-${escapeHtml(a.status)}">${escapeHtml(a.status)}</span>
-          </div>
-          <div style="font-size:0.88rem; color:var(--muted); margin-top:6px;">
-            Discord: ${escapeHtml(a.discord)} | Vek: ${escapeHtml(a.age)} | Aktivita: ${escapeHtml(a.activity)}<br/>
-            Skúsenosti: ${escapeHtml(a.mc_hours)}<br/>
-            Očakávania: ${escapeHtml(a.expectations)}
-          </div>
-          <div class="actions">
-            <button class="btn btn-sm" onclick="updateStatus('${escapeHtml(a.id)}', 'approved')">Prijať (povoliť WL)</button>
-            <button class="btn btn-danger btn-sm" onclick="updateStatus('${escapeHtml(a.id)}', 'rejected')">Zamietnuť</button>
-            <button class="btn btn-secondary btn-sm" onclick="updateStatus('${escapeHtml(a.id)}', 'pending')">Vrátiť na čakanie</button>
-          </div>
-        </div>
-      `).join("");
+      data.forEach((a) => {
+        const item = document.createElement("div");
+        item.className = "app-item";
+
+        const topRow = document.createElement("div");
+        topRow.className = "row";
+
+        const title = document.createElement("strong");
+        title.textContent = `${a.mc_nick} (${a.country})`;
+
+        const badge = document.createElement("span");
+        badge.className = `badge badge-${a.status}`;
+        badge.textContent = a.status;
+
+        topRow.append(title, badge);
+
+        const meta = document.createElement("div");
+        meta.style.cssText = "font-size:0.88rem; color:var(--muted); margin-top:6px;";
+        const line1 = document.createTextNode(
+          `Discord: ${a.discord} | Vek: ${a.age} | Aktivita: ${a.activity}`
+        );
+        const br1 = document.createElement("br");
+        const line2 = document.createTextNode(`Skúsenosti: ${a.mc_hours}`);
+        const br2 = document.createElement("br");
+        const line3 = document.createTextNode(`Očakávania: ${a.expectations}`);
+        meta.append(line1, br1, line2, br2, line3);
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const btnApprove = document.createElement("button");
+        btnApprove.type = "button";
+        btnApprove.className = "btn btn-sm";
+        btnApprove.textContent = "Prijať (povoliť WL)";
+        btnApprove.addEventListener("click", () => updateStatus(a.id, "approved"));
+
+        const btnReject = document.createElement("button");
+        btnReject.type = "button";
+        btnReject.className = "btn btn-danger btn-sm";
+        btnReject.textContent = "Zamietnuť";
+        btnReject.addEventListener("click", () => updateStatus(a.id, "rejected"));
+
+        const btnPending = document.createElement("button");
+        btnPending.type = "button";
+        btnPending.className = "btn btn-secondary btn-sm";
+        btnPending.textContent = "Vrátiť na čakanie";
+        btnPending.addEventListener("click", () => updateStatus(a.id, "pending"));
+
+        actions.append(btnApprove, btnReject, btnPending);
+        item.append(topRow, meta, actions);
+        list.appendChild(item);
+      });
     }
 
     async function updateStatus(id, status) {
