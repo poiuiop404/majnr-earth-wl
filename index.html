@@ -207,7 +207,6 @@
     .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
     .btn-sm { width: auto; margin-top: 0; padding: 6px 12px; font-size: 0.85rem; }
 
-    /* Ozubené koliesko v pravom hornom rohu v zlatom rámčeku */
     .fab-gear {
       position: fixed;
       top: 16px;
@@ -264,11 +263,18 @@
     }
     .info-box a { color: var(--border); font-weight: 600; }
     .closed-box {
+      margin-top: 14px;
       padding: 14px;
       border-radius: 10px;
       background: rgba(234,179,8,0.14);
       border: 1px solid var(--border-dim);
       color: var(--text);
+    }
+    .player-nick-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
     }
     .divider { border: 0; border-top: 1px solid var(--border-dim); margin: 20px 0; }
 
@@ -370,13 +376,18 @@
     <div id="app-section" class="hidden">
       <div id="my-status-card" class="card hidden">
         <div class="row">
-          <div class="row" style="gap:10px;">
-            <img id="my-mc-head" class="mc-head" src="https://minotar.net/helm/Steve/64" alt="MC hlava" />
-            <h3 style="margin:0;" data-i18n="myWlStatus">Stav tvojej WL žiadosti</h3>
-          </div>
+          <h2 style="margin:0;" data-i18n="wlTitle">Žiadosť o Whitelist</h2>
           <span id="my-status-badge" class="badge"></span>
         </div>
-        <p id="my-status-details" style="color:var(--muted); margin-bottom:0;"></p>
+
+        <div class="player-nick-row">
+          <img id="my-mc-head" class="mc-head" src="https://minotar.net/helm/Steve/64" alt="MC hlava" />
+          <strong id="my-status-nick" style="font-size:1.05rem;"></strong>
+        </div>
+
+        <div class="closed-box" data-i18n="wlAlreadySubmitted">
+          <strong>Žiadosť už bola podaná</strong> – na jeden účet je povolená iba jedna WL žiadosť (aj pri zamietnutí).
+        </div>
 
         <div id="approved-info" class="info-box hidden">
           <p style="margin:0 0 8px;"><strong data-i18n="congrats">Gratulujeme! Si prijatý na server Majnr Earth.</strong></p>
@@ -386,16 +397,9 @@
         </div>
       </div>
 
-      <div id="wl-submitted-card" class="card hidden">
-        <h2 style="margin-top:0;" data-i18n="wlTitle">Žiadosť o Whitelist</h2>
-        <div class="closed-box" data-i18n="wlAlreadySubmitted">
-          <strong>Žiadosť už bola podaná</strong> – na jeden účet je povolená iba jedna WL žiadosť (aj pri zamietnutí).
-        </div>
-      </div>
-
       <div id="wl-closed-card" class="card hidden">
         <h2 style="margin-top:0;" data-i18n="wlTitle">Žiadosť o Whitelist</h2>
-        <div class="closed-box" data-i18n="wlClosedBox">
+        <div class="closed-box" style="margin-top:0;" data-i18n="wlClosedBox">
           <strong>Uzatvorené</strong> – prihlasovanie na whitelist je momentálne zatvorené.
         </div>
       </div>
@@ -595,7 +599,6 @@
         setNewPw: "Nastav si nové heslo",
         newPw: "Nové heslo",
         saveNewPw: "Uložiť nové heslo",
-        myWlStatus: "Stav tvojej WL žiadosti",
         congrats: "Gratulujeme! Si prijatý na server Majnr Earth.",
         countryLabel: "Štát:",
         ipLabel: "IP adresa servera:",
@@ -651,7 +654,6 @@
         setNewPw: "Nastav si nové heslo",
         newPw: "Nové heslo",
         saveNewPw: "Uložit nové heslo",
-        myWlStatus: "Stav tvé WL žádosti",
         congrats: "Gratulujeme! Jsi přijat na server Majnr Earth.",
         countryLabel: "Stát:",
         ipLabel: "IP adresa serveru:",
@@ -707,7 +709,6 @@
         setNewPw: "Set a new password",
         newPw: "New password",
         saveNewPw: "Save new password",
-        myWlStatus: "Your WL application status",
         congrats: "Congratulations! You are accepted to Majnr Earth.",
         countryLabel: "Country:",
         ipLabel: "Server IP:",
@@ -1017,11 +1018,9 @@
 
     function applyWlVisibility(wlOpen = currentWlOpen) {
       currentWlOpen = Boolean(wlOpen);
-      const showSubmitted = hasSubmittedApplication;
-      const showClosed = !showSubmitted && !currentWlOpen;
-      const showForm = !showSubmitted && currentWlOpen;
+      const showClosed = !hasSubmittedApplication && !currentWlOpen;
+      const showForm = !hasSubmittedApplication && currentWlOpen;
 
-      document.getElementById("wl-submitted-card").classList.toggle("hidden", !showSubmitted);
       document.getElementById("wl-closed-card").classList.toggle("hidden", !showClosed);
       document.getElementById("wl-form-card").classList.toggle("hidden", !showForm);
     }
@@ -1079,6 +1078,7 @@
       const wlState = app.wl_status || "pending";
       card.classList.remove("hidden");
       myHeadImg.src = headUrlForNick(app.mc_nick);
+      document.getElementById("my-status-nick").textContent = app.mc_nick || "—";
 
       const badge = document.getElementById("my-status-badge");
       const map = {
@@ -1089,7 +1089,6 @@
       const [label, cls] = map[wlState] || [wlState, "badge-pending"];
       badge.textContent = label;
       badge.className = "badge " + cls;
-      document.getElementById("my-status-details").textContent = `Nick: ${app.mc_nick} | Discord: ${app.discord}`;
 
       if (wlState === "approved") {
         const s = await loadServerSettings();
