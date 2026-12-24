@@ -41,12 +41,12 @@
       z-index: -2;
       pointer-events: none;
       background-image: url('logo1.jpg');
-      background-size: min(1180px, 108vw) auto;
+      background-size: min(1080px, 98vw) auto;
       background-position: center;
       background-repeat: no-repeat;
       opacity: 0.92;
-      -webkit-mask-image: radial-gradient(circle at center, #000 56%, rgba(0,0,0,0.45) 80%, transparent 100%);
-      mask-image: radial-gradient(circle at center, #000 56%, rgba(0,0,0,0.45) 80%, transparent 100%);
+      -webkit-mask-image: radial-gradient(circle at center, #000 52%, rgba(0,0,0,0.45) 78%, transparent 100%);
+      mask-image: radial-gradient(circle at center, #000 52%, rgba(0,0,0,0.45) 78%, transparent 100%);
     }
 
     body::after {
@@ -119,6 +119,17 @@
       outline: none;
       border-color: var(--border);
     }
+    .nick-row { display: flex; align-items: flex-end; gap: 12px; }
+    .nick-row > div { flex: 1; }
+    .mc-head {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(10, 10, 10, 0.9);
+      image-rendering: pixelated;
+      flex-shrink: 0;
+    }
     .pw-wrap { position: relative; }
     .pw-wrap input { padding-right: 74px; }
     .peek-btn {
@@ -183,6 +194,13 @@
       border: 1px solid rgba(34,197,94,0.55);
     }
     .info-box a { color: #fde047; font-weight: 600; }
+    .closed-box {
+      padding: 14px;
+      border-radius: 10px;
+      background: rgba(234,179,8,0.12);
+      border: 1px solid var(--border-dim);
+      color: #fde047;
+    }
     .divider { border: 0; border-top: 1px solid var(--border-dim); margin: 20px 0; }
   </style>
 </head>
@@ -248,35 +266,45 @@
 
       <div id="my-status-card" class="card hidden">
         <div class="row">
-          <h3 style="margin:0;">Stav tvojej WL žiadosti</h3>
+          <div class="row" style="gap:10px;">
+            <img id="my-mc-head" class="mc-head" src="https://minotar.net/helm/Steve/64" alt="MC hlava" />
+            <h3 style="margin:0;">Stav tvojej WL žiadosti</h3>
+          </div>
           <span id="my-status-badge" class="badge"></span>
         </div>
         <p id="my-status-details" style="color:var(--muted); margin-bottom:0;"></p>
 
         <div id="approved-info" class="info-box hidden">
           <p style="margin:0 0 8px;"><strong>Gratulujeme! Si prijatý na server Majnr Earth.</strong></p>
+          <p style="margin:4px 0;"><strong>Štát:</strong> <span id="display-country">Zatiaľ nebolo pridané</span></p>
           <p style="margin:4px 0;"><strong>IP adresa servera:</strong> <span id="display-ip">Zatiaľ nebolo zadané</span></p>
           <p style="margin:4px 0;"><strong>Modpack:</strong> <span id="display-modpack">Zatiaľ nebolo zadané</span></p>
         </div>
       </div>
 
-      <div id="wl-form-card" class="card">
+      <div id="wl-closed-card" class="card hidden">
+        <h2 style="margin-top:0;">Žiadosť o Whitelist</h2>
+        <div class="closed-box">
+          <strong>Uzatvorené</strong> – prihlasovanie na whitelist je momentálne zatvorené, kým sa neotvorí server.
+        </div>
+      </div>
+
+      <div id="wl-form-card" class="card hidden">
         <h2 style="margin-top:0;">Žiadosť o Whitelist</h2>
         <form id="wl-form">
-          <label for="mc_nick">Minecraft nick (originál)</label>
-          <input id="mc_nick" required placeholder="Napr. Steve123" />
+          <div class="nick-row">
+            <div>
+              <label for="mc_nick">Minecraft nick (originál)</label>
+              <input id="mc_nick" required placeholder="Napr. Steve123" />
+            </div>
+            <img id="mc-avatar-preview" class="mc-head" src="https://minotar.net/helm/Steve/64" alt="MC hlava" />
+          </div>
 
           <label for="discord">Discord meno</label>
           <input id="discord" required placeholder="Napr. @steve123" />
 
-          <label for="country">Štát, do ktorého chceš ísť</label>
-          <input id="country" required placeholder="Napr. Slovensko, Česko, Nemecko..." />
-
           <label for="age">Vek</label>
           <input id="age" type="number" min="10" max="99" required placeholder="Napr. 18" />
-
-          <label for="mc_hours">Koľko približne hrávaš Minecraft (skúsenosti)?</label>
-          <input id="mc_hours" required placeholder="Napr. 4 roky, modpacky..." />
 
           <label for="activity">Ako často budeš aktívny?</label>
           <input id="activity" required placeholder="Napr. 2-3 hodiny denne večer" />
@@ -308,15 +336,21 @@
           <button id="refresh-admin" class="btn btn-secondary btn-sm" type="button">Obnoviť</button>
         </div>
 
-        <h3 style="margin-bottom:4px;">Informácie pre prijatých hráčov</h3>
+        <h3 style="margin-bottom:4px;">Informácie pre prijatých hráčov & stav WL</h3>
         <form id="settings-form">
+          <label for="setting-wl-open">Stav whitelistu</label>
+          <select id="setting-wl-open">
+            <option value="false">Uzatvorené (server ešte nie je otvorený)</option>
+            <option value="true">Otvorené (hráči môžu podávať WL)</option>
+          </select>
+
           <label for="setting-ip">IP adresa servera</label>
           <input id="setting-ip" placeholder="Napr. mc.majnrearth.sk (môže byť prázdne)" />
 
           <label for="setting-modpack">Odkaz na modpack (URL)</label>
           <input id="setting-modpack" placeholder="Napr. https://... (môže byť prázdne)" />
 
-          <button class="btn btn-secondary" type="submit">Uložiť IP a modpack</button>
+          <button class="btn btn-secondary" type="submit">Uložiť nastavenia</button>
         </form>
         <div id="settings-msg" class="msg"></div>
 
@@ -341,10 +375,32 @@
   <script>
     const SUPABASE_URL = "https://iqkdvnwhuvnaaslnqqjz.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_7nwsfgvDO2j_teYPFmByZA_K0kRY1Fr";
+    const DEFAULT_HEAD = "https://minotar.net/helm/Steve/64";
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let mode = "login";
+
+    function headUrlForNick(nick) {
+      const clean = (nick || "").trim();
+      return clean ? `https://minotar.net/helm/${encodeURIComponent(clean)}/64` : DEFAULT_HEAD;
+    }
+
+    function bindHeadFallback(img) {
+      img.addEventListener("error", () => {
+        if (img.src !== DEFAULT_HEAD) img.src = DEFAULT_HEAD;
+      });
+    }
+
+    const nickInput = document.getElementById("mc_nick");
+    const avatarPreview = document.getElementById("mc-avatar-preview");
+    const myHeadImg = document.getElementById("my-mc-head");
+    bindHeadFallback(avatarPreview);
+    bindHeadFallback(myHeadImg);
+
+    nickInput.addEventListener("input", () => {
+      avatarPreview.src = headUrlForNick(nickInput.value);
+    });
 
     function togglePw(inputId, btn) {
       const el = document.getElementById(inputId);
@@ -431,11 +487,9 @@
 
       const payload = {
         user_id: user.id,
-        mc_nick: document.getElementById("mc_nick").value.trim(),
+        mc_nick: nickInput.value.trim(),
         discord: document.getElementById("discord").value.trim(),
-        country: document.getElementById("country").value.trim(),
         age: parseInt(document.getElementById("age").value, 10),
-        mc_hours: document.getElementById("mc_hours").value.trim(),
         activity: document.getElementById("activity").value.trim(),
         expectations: document.getElementById("expectations").value.trim(),
         status: "pending"
@@ -445,24 +499,36 @@
       if (error) return showMsg("wl-msg", "Chyba pri odosielaní: " + error.message, "error");
       showMsg("wl-msg", "WL žiadosť bola odoslaná! Čaká na vyjadrenie.", "success");
       e.target.reset();
+      avatarPreview.src = DEFAULT_HEAD;
       loadMyApplication(user.id);
     });
 
     async function loadServerSettings() {
       const { data } = await sb.from("settings").select("*").eq("id", 1).maybeSingle();
-      if (!data) return { server_ip: "", modpack_url: "" };
-      document.getElementById("setting-ip").value = data.server_ip || "";
-      document.getElementById("setting-modpack").value = data.modpack_url || "";
-      return data;
+      const settings = {
+        wl_open: Boolean(data?.wl_open),
+        server_ip: data?.server_ip || "",
+        modpack_url: data?.modpack_url || ""
+      };
+      document.getElementById("setting-wl-open").value = String(settings.wl_open);
+      document.getElementById("setting-ip").value = settings.server_ip;
+      document.getElementById("setting-modpack").value = settings.modpack_url;
+
+      document.getElementById("wl-form-card").classList.toggle("hidden", !settings.wl_open);
+      document.getElementById("wl-closed-card").classList.toggle("hidden", settings.wl_open);
+      return settings;
     }
 
     document.getElementById("settings-form").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const wl_open = document.getElementById("setting-wl-open").value === "true";
       const server_ip = document.getElementById("setting-ip").value.trim();
       const modpack_url = document.getElementById("setting-modpack").value.trim();
-      const { error } = await sb.from("settings").update({ server_ip, modpack_url }).eq("id", 1);
+      const { error } = await sb.from("settings").update({ wl_open, server_ip, modpack_url }).eq("id", 1);
       if (error) return showMsg("settings-msg", "Chyba: " + error.message, "error");
-      showMsg("settings-msg", "Nastavenia servera boli uložené.", "success");
+      showMsg("settings-msg", "Nastavenia boli uložené.", "success");
+      document.getElementById("wl-form-card").classList.toggle("hidden", !wl_open);
+      document.getElementById("wl-closed-card").classList.toggle("hidden", wl_open);
       const { data: { user } } = await sb.auth.getUser();
       if (user) loadMyApplication(user.id);
     });
@@ -484,6 +550,8 @@
 
       const app = data[0];
       card.classList.remove("hidden");
+      myHeadImg.src = headUrlForNick(app.mc_nick);
+
       const badge = document.getElementById("my-status-badge");
       const map = {
         pending: ["Čaká na vyjadrenie", "badge-pending"],
@@ -493,12 +561,12 @@
       const [label, cls] = map[app.status] || [app.status, "badge-pending"];
       badge.textContent = label;
       badge.className = "badge " + cls;
-      document.getElementById("my-status-details").textContent =
-        `Nick: ${app.mc_nick} | Discord: ${app.discord} | Štát: ${app.country}`;
+      document.getElementById("my-status-details").textContent = `Nick: ${app.mc_nick} | Discord: ${app.discord}`;
 
       if (app.status === "approved") {
         const s = await loadServerSettings();
         approvedBox.classList.remove("hidden");
+        document.getElementById("display-country").textContent = app.assigned_country || "Zatiaľ nebolo pridané";
         document.getElementById("display-ip").textContent = s.server_ip || "Zatiaľ nebolo pridané";
         const mpEl = document.getElementById("display-modpack");
         const safeUrl = /^https?:\/\//i.test(s.modpack_url || "") ? s.modpack_url : "";
@@ -616,25 +684,37 @@
         const topRow = document.createElement("div");
         topRow.className = "row";
 
+        const left = document.createElement("div");
+        left.className = "row";
+        left.style.gap = "10px";
+
+        const head = document.createElement("img");
+        head.className = "mc-head";
+        head.src = headUrlForNick(a.mc_nick);
+        head.alt = a.mc_nick;
+        bindHeadFallback(head);
+
         const title = document.createElement("strong");
-        title.textContent = `${a.mc_nick} (${a.country})`;
+        title.textContent = a.mc_nick;
+        left.append(head, title);
 
         const badge = document.createElement("span");
         badge.className = `badge badge-${a.status}`;
         badge.textContent = a.status;
 
-        topRow.append(title, badge);
+        topRow.append(left, badge);
 
         const meta = document.createElement("div");
-        meta.style.cssText = "font-size:0.88rem; color:var(--muted); margin-top:6px;";
-        const line1 = document.createTextNode(
-          `Discord: ${a.discord} | Vek: ${a.age} | Aktivita: ${a.activity}`
-        );
+        meta.style.cssText = "font-size:0.88rem; color:var(--muted); margin-top:8px;";
+        const line1 = document.createTextNode(`Discord: ${a.discord} | Vek: ${a.age} | Aktivita: ${a.activity}`);
         const br1 = document.createElement("br");
-        const line2 = document.createTextNode(`Skúsenosti: ${a.mc_hours}`);
-        const br2 = document.createElement("br");
-        const line3 = document.createTextNode(`Očakávania: ${a.expectations}`);
-        meta.append(line1, br1, line2, br2, line3);
+        const line2 = document.createTextNode(`Očakávania: ${a.expectations}`);
+        meta.append(line1, br1, line2);
+
+        const countryInput = document.createElement("input");
+        countryInput.placeholder = "Pridelený štát (zobrazí sa po prijatí)";
+        countryInput.value = a.assigned_country || "";
+        countryInput.style.marginTop = "10px";
 
         const actions = document.createElement("div");
         actions.className = "actions";
@@ -643,28 +723,31 @@
         btnApprove.type = "button";
         btnApprove.className = "btn btn-sm";
         btnApprove.textContent = "Prijať (povoliť WL)";
-        btnApprove.addEventListener("click", () => updateStatus(a.id, "approved"));
+        btnApprove.addEventListener("click", () => updateStatus(a.id, "approved", countryInput.value.trim()));
 
         const btnReject = document.createElement("button");
         btnReject.type = "button";
         btnReject.className = "btn btn-danger btn-sm";
         btnReject.textContent = "Zamietnuť";
-        btnReject.addEventListener("click", () => updateStatus(a.id, "rejected"));
+        btnReject.addEventListener("click", () => updateStatus(a.id, "rejected", countryInput.value.trim()));
 
         const btnPending = document.createElement("button");
         btnPending.type = "button";
         btnPending.className = "btn btn-secondary btn-sm";
         btnPending.textContent = "Vrátiť na čakanie";
-        btnPending.addEventListener("click", () => updateStatus(a.id, "pending"));
+        btnPending.addEventListener("click", () => updateStatus(a.id, "pending", countryInput.value.trim()));
 
         actions.append(btnApprove, btnReject, btnPending);
-        item.append(topRow, meta, actions);
+        item.append(topRow, meta, countryInput, actions);
         list.appendChild(item);
       });
     }
 
-    async function updateStatus(id, status) {
-      const { error } = await sb.from("applications").update({ status }).eq("id", id);
+    async function updateStatus(id, status, assigned_country) {
+      const { error } = await sb
+        .from("applications")
+        .update({ status, assigned_country })
+        .eq("id", id);
       if (error) alert("Chyba: " + error.message);
       else loadAllApplications();
     }
@@ -676,6 +759,7 @@
     };
 
     async function loadUserUI() {
+      await loadServerSettings();
       const { data: { session } } = await sb.auth.getSession();
       if (!session) {
         document.getElementById("auth-section").classList.remove("hidden");
