@@ -404,7 +404,6 @@
       .profile-grid { grid-template-columns: 1fr; }
     }
 
-    /* Zvolený štát nad tabuľkou */
     .selected-country-banner {
       margin-top: 12px;
       padding: 14px 16px;
@@ -418,7 +417,6 @@
       flex-wrap: wrap;
     }
 
-    /* Tabuľka štátov */
     .countries-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -438,7 +436,7 @@
     }
     .country-table th,
     .country-table td {
-      padding: 10px 12px;
+      padding: 11px 14px;
       border-bottom: 1px solid var(--border-dim);
       text-align: left;
       vertical-align: middle;
@@ -448,18 +446,13 @@
       color: var(--border);
       font-size: 0.85rem;
     }
-    .country-table tr:last-child td { border-bottom: none; }
-    .country-row-btn {
-      background: none;
-      border: none;
-      color: var(--text);
-      font-weight: 700;
-      font-size: 0.95rem;
+    .country-table tbody tr {
       cursor: pointer;
-      padding: 0;
-      text-align: left;
     }
-    .country-row-btn:hover { color: var(--border); text-decoration: underline; }
+    .country-table tbody tr:hover {
+      background: rgba(250, 204, 21, 0.12);
+    }
+    .country-table tr:last-child td { border-bottom: none; }
 
     .dot {
       display: inline-block;
@@ -639,7 +632,7 @@
           <div id="country-need-wl-box" class="closed-box hidden" style="margin-top:10px;" data-i18n="countryNeedWl"></div>
           <div id="country-msg" class="msg"></div>
 
-          <!-- Zvolený štát NAD tabuľkou (mimo nej) -->
+          <!-- Zvolený štát NAD tabuľkou (skryje sa pri rozkliknutí iného štátu) -->
           <div id="selected-country-banner" class="selected-country-banner hidden">
             <div>
               <small style="color:var(--muted);" data-i18n="myCountryLabel">Môj zvolený štát</small>
@@ -700,7 +693,6 @@
                   <tr>
                     <th data-i18n="colCountry">Štát</th>
                     <th data-i18n="colStatus">Stav</th>
-                    <th data-i18n="colAction">Akcia</th>
                   </tr>
                 </thead>
                 <tbody id="countries-tbody"></tbody>
@@ -851,7 +843,6 @@
     const SUPABASE_ANON_KEY = "sb_publishable_7nwsfgvDO2j_teYPFmByZA_K0kRY1Fr";
     const DEFAULT_HEAD = "https://minotar.net/helm/Steve/64";
 
-    // Všetky štáty z tvojho SQL zoznamu (čisté: názov + časť + rozloha)
     const ALL_COUNTRIES_SEED = [
       ["Austrália", "", 170], ["Rusko - Východ", "Východ", 169], ["Rusko - Stred", "Stred", 168],
       ["Čína - Východ", "Východ", 167], ["Brazília - Juh", "Juh", 166], ["USA - Západ", "Západ", 165],
@@ -924,7 +915,7 @@
         freeShort: "Voľné", takenShort: "Zabrané", allStates: "Všetky", allParts: "Všetky časti",
         partWest: "Západ", partCenter: "Stred", partEast: "Východ", partNorth: "Sever", partSouth: "Juh",
         sortArea: "Rozloha", sortAsc: "A → Z", sortDesc: "Z → A",
-        colCountry: "Štát", colStatus: "Stav", colAction: "Akcia",
+        colCountry: "Štát", colStatus: "Stav",
         myCountryLabel: "Môj zvolený štát", openCountry: "Rozkliknúť", leaveCountry: "Odísť zo štátu",
         back: "Späť", claimOwner: "Zvoliť (Majiteľ)", sendInvite: "Poslať invite", pendingInviteBtn: "Čaká na prijatie",
         accept: "Prijať", reject: "Zamietnuť", pendingInvites: "Žiadosti o prijatie do štátu", ownerLabel: "Majiteľ"
@@ -951,7 +942,7 @@
         freeShort: "Volné", takenShort: "Zabrané", allStates: "Vše", allParts: "Všechny části",
         partWest: "Západ", partCenter: "Střed", partEast: "Východ", partNorth: "Sever", partSouth: "Jih",
         sortArea: "Rozloha", sortAsc: "A → Z", sortDesc: "Z → A",
-        colCountry: "Stát", colStatus: "Stav", colAction: "Akce",
+        colCountry: "Stát", colStatus: "Stav",
         myCountryLabel: "Můj zvolený stát", openCountry: "Rozkliknout", leaveCountry: "Odejít ze státu",
         back: "Zpět", claimOwner: "Zvolit (Majitel)", sendInvite: "Poslat invite", pendingInviteBtn: "Čeká na přijetí",
         accept: "Přijmout", reject: "Zamítnout", pendingInvites: "Žádosti o přijetí do státu", ownerLabel: "Majitel"
@@ -978,7 +969,7 @@
         freeShort: "Free", takenShort: "Taken", allStates: "All", allParts: "All parts",
         partWest: "West", partCenter: "Center", partEast: "East", partNorth: "North", partSouth: "South",
         sortArea: "Area", sortAsc: "A → Z", sortDesc: "Z → A",
-        colCountry: "Country", colStatus: "Status", colAction: "Action",
+        colCountry: "Country", colStatus: "Status",
         myCountryLabel: "My selected country", openCountry: "Open", leaveCountry: "Leave country",
         back: "Back", claimOwner: "Claim (Owner)", sendInvite: "Send invite", pendingInviteBtn: "Pending invite",
         accept: "Accept", reject: "Reject", pendingInvites: "Join requests", ownerLabel: "Owner"
@@ -1014,7 +1005,14 @@
 
     function formatCountryLabel(c) {
       const reg = c.region ? (REGION_LABELS[currentLang]?.[c.region] || c.region) : "";
-      return reg ? `${c.name} - ${reg}` : c.name;
+      if (!reg) return c.name;
+      const suffix = ` - ${c.region}`;
+      const localizedSuffix = ` - ${reg}`;
+      if (c.name.endsWith(suffix)) {
+        return c.name.slice(0, -suffix.length) + localizedSuffix;
+      }
+      if (c.name.endsWith(localizedSuffix)) return c.name;
+      return `${c.name}${localizedSuffix}`;
     }
 
     function resolveAutoTheme() {
@@ -1169,16 +1167,15 @@
       const myCountryName = latestMyApp?.assigned_country || "";
       const myCountryObj = availableCountries.find((c) => c.name === myCountryName) || (myCountryName ? { name: myCountryName, region: "" } : null);
 
-      // Banner zvoleného štátu NAD tabuľkou (mimo nej)
       const banner = document.getElementById("selected-country-banner");
-      banner.classList.toggle("hidden", !myCountryObj);
+      const detailView = document.getElementById("country-detail-view");
+      const listView = document.getElementById("countries-list-view");
+
+      // Banner zvoleného štátu sa skryje, keď je otvorený detail iného štátu
+      banner.classList.toggle("hidden", !myCountryObj || Boolean(selectedDetailCountry));
       if (myCountryObj) {
         document.getElementById("selected-country-title").textContent = formatCountryLabel(myCountryObj);
       }
-
-      // Detail rozkliknutého štátu
-      const detailView = document.getElementById("country-detail-view");
-      const listView = document.getElementById("countries-list-view");
 
       if (selectedDetailCountry) {
         const c = availableCountries.find((x) => x.name === selectedDetailCountry) || { name: selectedDetailCountry, region: "" };
@@ -1274,27 +1271,16 @@
           const owner = ownerMap[c.name];
           const taken = Boolean(owner);
           const tr = document.createElement("tr");
+          tr.addEventListener("click", () => openCountryDetail(c.name));
 
           const tdName = document.createElement("td");
-          const btnName = document.createElement("button");
-          btnName.type = "button";
-          btnName.className = "country-row-btn";
-          btnName.textContent = formatCountryLabel(c);
-          btnName.addEventListener("click", () => openCountryDetail(c.name));
-          tdName.appendChild(btnName);
+          tdName.style.fontWeight = "700";
+          tdName.textContent = formatCountryLabel(c);
 
           const tdStatus = document.createElement("td");
           tdStatus.innerHTML = `<span class="dot ${taken ? "dot-taken" : "dot-free"}"></span><span>${taken ? dict.takenShort : dict.freeShort}</span>`;
 
-          const tdAction = document.createElement("td");
-          const openBtn = document.createElement("button");
-          openBtn.type = "button";
-          openBtn.className = "btn btn-secondary btn-sm";
-          openBtn.textContent = dict.openCountry;
-          openBtn.addEventListener("click", () => openCountryDetail(c.name));
-          tdAction.appendChild(openBtn);
-
-          tr.append(tdName, tdStatus, tdAction);
+          tr.append(tdName, tdStatus);
           tbody.appendChild(tr);
         });
     }
