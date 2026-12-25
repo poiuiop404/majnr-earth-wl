@@ -458,8 +458,6 @@
         <div class="side-nav-title">Majnr Earth</div>
         <button type="button" class="nav-btn active" data-nav="wl" data-i18n="navWl">WhiteList</button>
         <button type="button" class="nav-btn" data-nav="countries" data-i18n="navCountries">Štáty</button>
-        <button type="button" class="nav-btn" data-nav="mods" data-i18n="navMods">Mody</button>
-        <button type="button" class="nav-btn" data-nav="ip" data-i18n="navIp">IP</button>
         <button id="nav-admin-btn" type="button" class="nav-btn hidden" data-nav="admin" data-i18n="navAdminWl">Admin WL</button>
       </nav>
 
@@ -488,13 +486,24 @@
             <div id="approved-info" class="info-box hidden">
               <p style="margin:0 0 8px;"><strong data-i18n="congrats">Gratulujeme! Si prijatý na server Majnr Earth.</strong></p>
               <p style="margin:4px 0;"><strong data-i18n="countryLabel">Štát:</strong> <span id="display-country"></span></p>
-              <div class="row" style="margin:6px 0; justify-content:flex-start; gap:8px;">
-                <span><strong data-i18n="ipLabel">IP adresa servera:</strong> <span id="display-ip"></span></span>
-                <button id="copy-ip-inline-btn" type="button" class="btn btn-secondary btn-sm" data-i18n="copyIp">Kopírovať</button>
-              </div>
+              <p style="margin:4px 0;"><strong data-i18n="ipLabel">IP adresa servera:</strong> <span id="display-ip"></span></p>
               <p style="margin:4px 0;"><strong data-i18n="modpackLabel">Modpack:</strong> <span id="display-modpack"></span></p>
             </div>
-            <div id="wl-status-msg" class="msg"></div>
+          </div>
+
+          <div class="card">
+            <h2 style="margin-top:0;" data-i18n="modsTitle">Mody</h2>
+            <p style="color:var(--muted); margin:0 0 10px;" data-i18n="modsDesc">Stiahni si aktuálny modpack pre pripojenie na server Majnr Earth.</p>
+            <div id="mods-link-wrap"></div>
+          </div>
+
+          <div class="card">
+            <h2 style="margin-top:0;" data-i18n="ipPanelTitle">IP</h2>
+            <div class="ip-pill">
+              <span id="ip-panel-value">—</span>
+              <button id="copy-ip-btn" type="button" class="btn btn-secondary btn-sm" data-i18n="copyIp">Kopírovať</button>
+            </div>
+            <div id="ip-copy-msg" class="msg"></div>
           </div>
 
           <div id="wl-closed-card" class="card hidden">
@@ -548,23 +557,6 @@
             <button class="btn" type="submit" data-i18n="saveCountry">Uložiť výber štátu</button>
           </form>
           <div id="country-msg" class="msg"></div>
-        </div>
-
-        <!-- PANEL: MODY -->
-        <div id="panel-mods" class="card hidden">
-          <h2 style="margin-top:0;" data-i18n="modsTitle">Modpack a mody</h2>
-          <p style="color:var(--muted);" data-i18n="modsDesc">Stiahni si aktuálny modpack pre pripojenie na server Majnr Earth.</p>
-          <div id="mods-link-wrap"></div>
-        </div>
-
-        <!-- PANEL: IP -->
-        <div id="panel-ip" class="card hidden">
-          <h2 style="margin-top:0;" data-i18n="ipPanelTitle">IP adresa servera</h2>
-          <div class="ip-pill">
-            <span id="ip-panel-value">—</span>
-            <button id="copy-ip-btn" type="button" class="btn btn-secondary btn-sm" data-i18n="copyIp">Kopírovať</button>
-          </div>
-          <div id="ip-copy-msg" class="msg"></div>
         </div>
 
         <!-- PANEL: ADMIN WL -->
@@ -729,8 +721,6 @@
         saveNewPw: "Uložiť nové heslo",
         navWl: "WhiteList",
         navCountries: "Štáty",
-        navMods: "Mody",
-        navIp: "IP",
         navAdminWl: "Admin WL",
         congrats: "Gratulujeme! Si prijatý na server Majnr Earth.",
         countryLabel: "Štát:",
@@ -746,9 +736,9 @@
         countryClosed: "Výber štátov je momentálne uzatvorený.",
         countryNeedWl: "Štát si môžeš vybrať až po schválení žiadosti o Whitelist.",
         saveCountry: "Uložiť výber štátu",
-        modsTitle: "Modpack a mody",
+        modsTitle: "Mody",
         modsDesc: "Stiahni si aktuálny modpack pre pripojenie na server Majnr Earth.",
-        ipPanelTitle: "IP adresa servera",
+        ipPanelTitle: "IP",
         copyIp: "Kopírovať",
         copied: "Skopírované",
         mcNick: "Minecraft nick (originál)",
@@ -795,8 +785,6 @@
         saveNewPw: "Uložit nové heslo",
         navWl: "WhiteList",
         navCountries: "Státy",
-        navMods: "Módy",
-        navIp: "IP",
         navAdminWl: "Admin WL",
         congrats: "Gratulujeme! Jsi přijat na server Majnr Earth.",
         countryLabel: "Stát:",
@@ -812,9 +800,9 @@
         countryClosed: "Výběr států je momentálně uzavřen.",
         countryNeedWl: "Stát si můžeš vybrat až po schválení žádosti o Whitelist.",
         saveCountry: "Uložit výběr státu",
-        modsTitle: "Modpack a módy",
+        modsTitle: "Módy",
         modsDesc: "Stáhni si aktuální modpack pro připojení na server Majnr Earth.",
-        ipPanelTitle: "IP adresa serveru",
+        ipPanelTitle: "IP",
         copyIp: "Kopírovat",
         copied: "Zkopírováno",
         mcNick: "Minecraft nick (originál)",
@@ -861,8 +849,6 @@
         saveNewPw: "Save new password",
         navWl: "WhiteList",
         navCountries: "Countries",
-        navMods: "Mods",
-        navIp: "IP",
         navAdminWl: "Admin WL",
         congrats: "Congratulations! You are accepted to Majnr Earth.",
         countryLabel: "Country:",
@@ -878,9 +864,9 @@
         countryClosed: "Country selection is currently closed.",
         countryNeedWl: "You can pick a country after your Whitelist application is approved.",
         saveCountry: "Save country selection",
-        modsTitle: "Modpack & mods",
+        modsTitle: "Mods",
         modsDesc: "Download the current modpack to connect to Majnr Earth.",
-        ipPanelTitle: "Server IP address",
+        ipPanelTitle: "IP",
         copyIp: "Copy",
         copied: "Copied",
         mcNick: "Minecraft username (original)",
@@ -960,8 +946,6 @@
       });
       document.getElementById("panel-wl").classList.toggle("hidden", activeNav !== "wl");
       document.getElementById("panel-countries").classList.toggle("hidden", activeNav !== "countries");
-      document.getElementById("panel-mods").classList.toggle("hidden", activeNav !== "mods");
-      document.getElementById("panel-ip").classList.toggle("hidden", activeNav !== "ip");
       document.getElementById("panel-admin").classList.toggle("hidden", activeNav !== "admin");
     }
 
@@ -983,12 +967,14 @@
         a.className = "btn";
         a.style.display = "inline-block";
         a.style.width = "auto";
+        a.style.marginTop = "0";
         a.style.textDecoration = "none";
         a.textContent = dict.downloadModpack;
         wrap.appendChild(a);
       } else {
         const p = document.createElement("p");
         p.style.color = "var(--muted)";
+        p.style.margin = "0";
         p.textContent = dict.notSet;
         wrap.appendChild(p);
       }
@@ -1245,14 +1231,6 @@
       try {
         await navigator.clipboard.writeText(currentServerIp);
         showMsg("ip-copy-msg", I18N[currentLang].copied, "success");
-      } catch (_) {}
-    });
-
-    document.getElementById("copy-ip-inline-btn").addEventListener("click", async () => {
-      if (!currentServerIp) return;
-      try {
-        await navigator.clipboard.writeText(currentServerIp);
-        showMsg("wl-status-msg", I18N[currentLang].copied, "success");
       } catch (_) {}
     });
 
