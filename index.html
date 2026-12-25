@@ -263,6 +263,7 @@
       cursor: pointer;
     }
     .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-secondary { background: var(--input-bg); color: var(--border); border: 1px solid var(--border-dim); }
     .btn-secondary:hover { background: rgba(250, 204, 21, 0.18); }
     .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
@@ -297,7 +298,7 @@
     body:not([data-theme="light"]) .msg.success { color: #86efac; }
     .hidden { display: none !important; }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
     .badge-pending { background: rgba(234,179,8,0.22); color: var(--border); border: 1px solid var(--border-dim); }
     .badge-approved { background: rgba(34,197,94,0.22); color: #16a34a; border: 1px solid rgba(34,197,94,0.5); }
     .badge-rejected { background: rgba(239,68,68,0.22); color: #dc2626; border: 1px solid rgba(239,68,68,0.5); }
@@ -411,28 +412,40 @@
       margin-bottom: 12px;
     }
     .countries-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      display: flex;
+      flex-direction: column;
       gap: 8px;
       margin-top: 10px;
     }
     .country-card {
-      padding: 10px 12px;
-      border-radius: 8px;
+      padding: 12px 14px;
+      border-radius: 10px;
       border: 1px solid var(--border-dim);
       background: var(--input-bg);
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: minmax(180px, 1.5fr) 100px minmax(140px, 1fr) auto;
       align-items: center;
-      gap: 8px;
+      gap: 12px;
       font-size: 0.9rem;
     }
-    .country-holder {
-      font-size: 0.78rem;
+    .country-desc {
+      font-size: 0.82rem;
       color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      margin-top: 3px;
+    }
+    .country-holder {
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+    @media (max-width: 740px) {
+      .country-card { grid-template-columns: 1fr; }
+    }
+    .invite-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-dim);
+      background: var(--surface-soft);
     }
   </style>
 </head>
@@ -593,25 +606,41 @@
         </div>
 
         <div id="panel-countries" class="card hidden">
-          <h2 style="margin-top:0;" data-i18n="countriesTitle">Výber štátu</h2>
-          <div id="country-closed-box" class="closed-box hidden" style="margin-top:0;" data-i18n="countryClosed">
+          <div class="row">
+            <h2 style="margin:0;" data-i18n="countriesTitle">Výber štátu</h2>
+            <button id="refresh-countries-btn" type="button" class="btn btn-secondary btn-sm" data-i18n="refresh">Obnoviť</button>
+          </div>
+          <div id="country-closed-box" class="closed-box hidden" style="margin-top:10px;" data-i18n="countryClosed">
             Výber štátov je momentálne uzatvorený.
           </div>
-          <div id="country-need-wl-box" class="closed-box hidden" style="margin-top:0;" data-i18n="countryNeedWl">
+          <div id="country-need-wl-box" class="closed-box hidden" style="margin-top:10px;" data-i18n="countryNeedWl">
             Štát si môžeš vybrať až po schválení žiadosti o Whitelist.
           </div>
-          <form id="country-select-form" class="hidden">
-            <label for="country-select" data-i18n="countryLabel">Štát:</label>
-            <select id="country-select" required></select>
-            <button class="btn" type="submit" data-i18n="saveCountry">Uložiť výber štátu</button>
-          </form>
           <div id="country-msg" class="msg"></div>
+
+          <div id="owner-invites-box" class="invite-box hidden">
+            <h3 style="margin:0 0 8px;">Žiadosti o pripojenie k môjmu štátu</h3>
+            <div id="owner-invites-list"></div>
+          </div>
+
+          <div id="my-invites-box" class="invite-box hidden">
+            <h3 style="margin:0 0 8px;">Moje odoslané žiadosti (invite)</h3>
+            <div id="my-invites-list"></div>
+          </div>
 
           <hr class="divider" />
           <h3 style="margin:0 0 6px;" data-i18n="countriesOverview">Prehľad štátov</h3>
           <div class="countries-toolbar">
-            <input id="country-search" type="search" placeholder="Hľadať štát..." style="flex:2; min-width:180px;" />
-            <select id="country-filter" style="flex:1; min-width:140px;">
+            <input id="country-search" type="search" placeholder="Hľadať štát, časť alebo popis..." style="flex:2; min-width:190px;" />
+            <select id="country-region-filter" style="flex:1; min-width:140px;">
+              <option value="all">Všetky časti</option>
+              <option value="Západ">Západ</option>
+              <option value="Stred">Stred</option>
+              <option value="Východ">Východ</option>
+              <option value="Sever">Sever</option>
+              <option value="Juh">Juh</option>
+            </select>
+            <select id="country-filter" style="flex:1; min-width:130px;">
               <option value="all">Všetky</option>
               <option value="free">Voľné</option>
               <option value="taken">Obsadené</option>
@@ -709,7 +738,7 @@
           <button type="button" class="seg-btn" data-lang="en">EN</button>
         </div>
 
-        <label data-i18n="themeLabel">Vzhľad (Auto: svetlý 07:00–19:00, tmavý večer)</label>
+        <label data-i18n="themeLabel">Vzhľad / farba osvetlenia (Auto: svetlý 07:00–19:00, tmavý večer)</label>
         <div class="seg-group" id="theme-switcher">
           <button type="button" class="seg-btn" data-theme="auto" data-i18n="themeAuto">Auto</button>
           <button type="button" class="seg-btn" data-theme="dark" data-i18n="themeDark">Tmavý</button>
@@ -767,214 +796,86 @@
     const SUPABASE_ANON_KEY = "sb_publishable_7nwsfgvDO2j_teYPFmByZA_K0kRY1Fr";
     const DEFAULT_HEAD = "https://minotar.net/helm/Steve/64";
     const FALLBACK_COUNTRIES = [
-      "Slovensko", "Česko", "Poľsko", "Nemecko", "Rakúsko", "Maďarsko",
-      "Francúzsko", "Španielsko", "Taliansko", "Spojené kráľovstvo",
-      "Švédsko", "Nórsko", "Fínsko", "Kanada", "USA", "Japonsko"
+      { name: "Slovensko", region: "Stred", area_rank: 1, description: "Tatry, nížiny, hrady a rieky v srdci Európy", holder_nick: null },
+      { name: "Česko", region: "Stred", area_rank: 2, description: "Kotliny, historické mestá a priemyselné centrá", holder_nick: null },
+      { name: "Poľsko", region: "Východ", area_rank: 3, description: "Rozsiahle roviny, Baltské pobrežie a veľké mestá", holder_nick: null },
+      { name: "Nemecko", region: "Západ", area_rank: 4, description: "Rýn, Alpy na juhu, severné pobrežie a logistika", holder_nick: null },
+      { name: "Rakúsko", region: "Stred", area_rank: 5, description: "Alpské údolia, hory a Podunajsko", holder_nick: null },
+      { name: "Maďarsko", region: "Stred", area_rank: 6, description: "Panónska rovina, Balaton a termálne zdroje", holder_nick: null },
+      { name: "Francúzsko", region: "Západ", area_rank: 7, description: "Atlantik, Stredozemie, vinice a metropoly", holder_nick: null },
+      { name: "Španielsko", region: "Juh", area_rank: 8, description: "Pyrenejský polostrov, náhorné plošiny a pobrežie", holder_nick: null },
+      { name: "Taliansko", region: "Juh", area_rank: 9, description: "Apeniny, ostrovy a stredomorské prístavy", holder_nick: null },
+      { name: "Spojené kráľovstvo", region: "Západ", area_rank: 10, description: "Ostrovný štát, vysočiny a námorná tradícia", holder_nick: null },
+      { name: "Švédsko", region: "Sever", area_rank: 11, description: "Lesy, jazerá, súostrovia a severská ťažba", holder_nick: null },
+      { name: "Nórsko", region: "Sever", area_rank: 12, description: "Fjordy, hory a energetika", holder_nick: null },
+      { name: "Fínsko", region: "Sever", area_rank: 13, description: "Tisíce jazier, tajga a severské hranice", holder_nick: null },
+      { name: "Kanada", region: "Sever", area_rank: 14, description: "Obrovské územie, lesy, prérie a suroviny", holder_nick: null },
+      { name: "USA", region: "Západ", area_rank: 15, description: "Kontinentálna veľmoc s rôznorodými regiónmi", holder_nick: null },
+      { name: "Japonsko", region: "Východ", area_rank: 16, description: "Sopečné ostrovy, technológie a prístavy", holder_nick: null }
     ];
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const I18N = {
       sk: {
-        welcome: "Vitajte na Majnr Earth",
-        login: "Prihlásenie",
-        signup: "Registrácia",
-        email: "E-mail",
-        password: "Heslo",
-        forgot: "Zabudol si heslo? Obnoviť cez e-mail",
-        setNewPw: "Nastav si nové heslo",
-        newPw: "Nové heslo",
-        saveNewPw: "Uložiť nové heslo",
-        navWl: "WhiteList",
-        navCountries: "Štáty",
-        navAdminWl: "Admin WL",
-        congrats: "Gratulujeme! Si prijatý na server Majnr Earth.",
-        countryLabel: "Štát:",
-        ipLabel: "IP adresa servera:",
-        modpackLabel: "Modpack:",
-        modpackUrl: "Odkaz na modpack (URL)",
-        wlTitle: "Žiadosť o Whitelist",
+        welcome: "Vitajte na Majnr Earth", login: "Prihlásenie", signup: "Registrácia", email: "E-mail", password: "Heslo",
+        forgot: "Zabudol si heslo? Obnoviť cez e-mail", setNewPw: "Nastav si nové heslo", newPw: "Nové heslo", saveNewPw: "Uložiť nové heslo",
+        navWl: "WhiteList", navCountries: "Štáty", navAdminWl: "Admin WL",
+        congrats: "Gratulujeme! Si prijatý na server Majnr Earth.", countryLabel: "Štát:", ipLabel: "IP adresa servera:", modpackLabel: "Modpack:",
+        modpackUrl: "Odkaz na modpack (URL)", wlTitle: "Žiadosť o Whitelist",
         wlAlreadySubmitted: "<strong>Žiadosť už bola podaná</strong> – na jeden účet je povolená iba jedna WL žiadosť (aj pri zamietnutí).",
-        wlRejectedMsg: "Váš Whitelist bol bohužiaľ zamietnutý.",
-        wlClosedBox: "<strong>Uzatvorené</strong> – prihlasovanie na whitelist je momentálne zatvorené.",
-        countriesTitle: "Výber štátu",
-        countriesOverview: "Prehľad štátov",
-        countrySelect: "Výber štátov",
-        countryClosed: "Výber štátov je momentálne uzatvorený.",
-        countryNeedWl: "Štát si môžeš vybrať až po schválení žiadosti o Whitelist.",
-        saveCountry: "Uložiť výber štátu",
-        modsTitle: "Mody",
-        modsDesc: "Stiahni si aktuálny modpack pre pripojenie na server Majnr Earth.",
-        ipPanelTitle: "IP",
-        copyIp: "Kopírovať",
-        copied: "Skopírované",
-        mcNick: "Minecraft nick (originál)",
-        mcNickShort: "Minecraft nick",
-        dcNick: "Discord meno",
-        age: "Vek",
-        activity: "Ako často budeš aktívny?",
-        expectations: "Čo očakávaš od servera / prečo chceš prísť?",
-        submitWl: "Odoslať WL žiadosť",
-        adminPanel: "Admin WL",
-        refresh: "Obnoviť",
-        serverSettingsTitle: "Stav WL, výberu štátov a informácie pre hráčov",
-        wlSignup: "WL prihlasovanie",
-        saveSettings: "Uložiť nastavenia",
-        wlPerm: "Oprávnenie na Admina",
-        add: "Pridať",
-        wlApps: "Žiadosti o Whitelist",
-        accountSettings: "Nastavenia",
-        languageLabel: "Jazyk",
-        themeLabel: "Vzhľad / farba osvetlenia (Auto: svetlý 07:00–19:00, tmavý večer)",
-        themeAuto: "Auto",
-        themeDark: "Tmavý",
-        themeLight: "Svetlý",
-        myProfile: "Môj profil",
-        changePw: "Zmena hesla",
-        logout: "Odhlásiť sa",
-        notSubmitted: "WL žiadosť ešte nebola podaná",
-        notAssigned: "Zatiaľ nevybraný",
-        notSet: "Zatiaľ nebolo zadané",
-        downloadModpack: "Stiahnuť modpack",
-        statusPending: "Čaká na vyjadrenie",
-        statusApproved: "Prijatý",
-        statusRejected: "Zamietnuté",
-        freeCountry: "Voľný",
-        takenCountry: "Obsadené"
+        wlRejectedMsg: "Váš Whitelist bol bohužiaľ zamietnutý.", wlClosedBox: "<strong>Uzatvorené</strong> – prihlasovanie na whitelist je momentálne zatvorené.",
+        countriesTitle: "Výber štátu", countriesOverview: "Prehľad štátov", countrySelect: "Výber štátu",
+        countryClosed: "Výber štátov je momentálne uzatvorený.", countryNeedWl: "Štát si môžeš vybrať až po schválení žiadosti o Whitelist.",
+        modsTitle: "Mody", modsDesc: "Stiahni si aktuálny modpack pre pripojenie na server Majnr Earth.", ipPanelTitle: "IP",
+        copyIp: "Kopírovať", copied: "Skopírované", mcNick: "Minecraft nick (originál)", mcNickShort: "Minecraft nick", dcNick: "Discord meno",
+        age: "Vek", activity: "Ako často budeš aktívny?", expectations: "Čo očakávaš od servera / prečo chceš prísť?", submitWl: "Odoslať WL žiadosť",
+        adminPanel: "Admin WL", refresh: "Obnoviť", serverSettingsTitle: "Stav WL, výberu štátov a informácie pre hráčov",
+        wlSignup: "WL prihlasovanie", saveSettings: "Uložiť nastavenia", wlPerm: "Oprávnenie na Admina", add: "Pridať", wlApps: "Žiadosti o Whitelist",
+        accountSettings: "Nastavenia", languageLabel: "Jazyk", themeLabel: "Vzhľad / farba osvetlenia (Auto: svetlý 07:00–19:00, tmavý večer)",
+        themeAuto: "Auto", themeDark: "Tmavý", themeLight: "Svetlý", myProfile: "Môj profil", changePw: "Zmena hesla", logout: "Odhlásiť sa",
+        notSubmitted: "WL žiadosť ešte nebola podaná", notAssigned: "Zatiaľ nevybraný", notSet: "Zatiaľ nebolo zadané", downloadModpack: "Stiahnuť modpack",
+        statusPending: "Čaká na vyjadrenie", statusApproved: "Prijatý", statusRejected: "Zamietnuté", freeCountry: "Voľný", takenCountry: "Obsadené"
       },
       cz: {
-        welcome: "Vítejte na Majnr Earth",
-        login: "Přihlášení",
-        signup: "Registrace",
-        email: "E-mail",
-        password: "Heslo",
-        forgot: "Zapomněl jsi heslo? Obnovit přes e-mail",
-        setNewPw: "Nastav si nové heslo",
-        newPw: "Nové heslo",
-        saveNewPw: "Uložit nové heslo",
-        navWl: "WhiteList",
-        navCountries: "Státy",
-        navAdminWl: "Admin WL",
-        congrats: "Gratulujeme! Jsi přijat na server Majnr Earth.",
-        countryLabel: "Stát:",
-        ipLabel: "IP adresa serveru:",
-        modpackLabel: "Modpack:",
-        modpackUrl: "Odkaz na modpack (URL)",
-        wlTitle: "Žádost o Whitelist",
+        welcome: "Vítejte na Majnr Earth", login: "Přihlášení", signup: "Registrace", email: "E-mail", password: "Heslo",
+        forgot: "Zapomněl jsi heslo? Obnovit přes e-mail", setNewPw: "Nastav si nové heslo", newPw: "Nové heslo", saveNewPw: "Uložit nové heslo",
+        navWl: "WhiteList", navCountries: "Státy", navAdminWl: "Admin WL",
+        congrats: "Gratulujeme! Jsi přijat na server Majnr Earth.", countryLabel: "Stát:", ipLabel: "IP adresa serveru:", modpackLabel: "Modpack:",
+        modpackUrl: "Odkaz na modpack (URL)", wlTitle: "Žádost o Whitelist",
         wlAlreadySubmitted: "<strong>Žádost už byla podána</strong> – na jeden účet je povolena pouze jedna WL žádost (i při zamítnutí).",
-        wlRejectedMsg: "Váš Whitelist byl bohužel zamítnut.",
-        wlClosedBox: "<strong>Uzavřeno</strong> – přihlašování na whitelist je momentálně zavřené.",
-        countriesTitle: "Výběr státu",
-        countriesOverview: "Přehled států",
-        countrySelect: "Výběr států",
-        countryClosed: "Výběr států je momentálně uzavřen.",
-        countryNeedWl: "Stát si můžeš vybrat až po schválení žádosti o Whitelist.",
-        saveCountry: "Uložit výběr státu",
-        modsTitle: "Módy",
-        modsDesc: "Stáhni si aktuální modpack pro připojení na server Majnr Earth.",
-        ipPanelTitle: "IP",
-        copyIp: "Kopírovat",
-        copied: "Zkopírováno",
-        mcNick: "Minecraft nick (originál)",
-        mcNickShort: "Minecraft nick",
-        dcNick: "Discord jméno",
-        age: "Věk",
-        activity: "Jak často budeš aktivní?",
-        expectations: "Co očekáváš od serveru / proč chceš přijít?",
-        submitWl: "Odeslat WL žádost",
-        adminPanel: "Admin WL",
-        refresh: "Obnovit",
-        serverSettingsTitle: "Stav WL, výběru států a informace pro hráče",
-        wlSignup: "WL přihlašování",
-        saveSettings: "Uložit nastavení",
-        wlPerm: "Oprávnění na Admina",
-        add: "Přidat",
-        wlApps: "Žádosti o Whitelist",
-        accountSettings: "Nastavení",
-        languageLabel: "Jazyk",
-        themeLabel: "Vzhled / barva osvětlení (Auto: světlý 07:00–19:00, tmavý večer)",
-        themeAuto: "Auto",
-        themeDark: "Tmavý",
-        themeLight: "Světlý",
-        myProfile: "Můj profil",
-        changePw: "Změna hesla",
-        logout: "Odhlásit se",
-        notSubmitted: "WL žádost ještě nebyla podána",
-        notAssigned: "Zatím nevybráno",
-        notSet: "Zatím nebylo zadáno",
-        downloadModpack: "Stáhnout modpack",
-        statusPending: "Čeká na vyjádření",
-        statusApproved: "Přijat",
-        statusRejected: "Zamítnuto",
-        freeCountry: "Volný",
-        takenCountry: "Obsazeno"
+        wlRejectedMsg: "Váš Whitelist byl bohužel zamítnut.", wlClosedBox: "<strong>Uzavřeno</strong> – přihlašování na whitelist je momentálně zavřené.",
+        countriesTitle: "Výběr státu", countriesOverview: "Přehled států", countrySelect: "Výběr států",
+        countryClosed: "Výběr států je momentálně uzavřen.", countryNeedWl: "Stát si můžeš vybrat až po schválení žádosti o Whitelist.",
+        modsTitle: "Módy", modsDesc: "Stáhni si aktuální modpack pro připojení na server Majnr Earth.", ipPanelTitle: "IP",
+        copyIp: "Kopírovat", copied: "Zkopírováno", mcNick: "Minecraft nick (originál)", mcNickShort: "Minecraft nick", dcNick: "Discord jméno",
+        age: "Věk", activity: "Jak často budeš aktivní?", expectations: "Co očekáváš od serveru / proč chceš přijít?", submitWl: "Odeslat WL žádost",
+        adminPanel: "Admin WL", refresh: "Obnovit", serverSettingsTitle: "Stav WL, výběru států a informace pro hráče",
+        wlSignup: "WL přihlašování", saveSettings: "Uložit nastavení", wlPerm: "Oprávnění na Admina", add: "Přidat", wlApps: "Žádosti o Whitelist",
+        accountSettings: "Nastavení", languageLabel: "Jazyk", themeLabel: "Vzhľad / barva osvětlení (Auto: světlý 07:00–19:00, tmavý večer)",
+        themeAuto: "Auto", themeDark: "Tmavý", themeLight: "Světlý", myProfile: "Můj profil", changePw: "Změna hesla", logout: "Odhlásit se",
+        notSubmitted: "WL žádost ještě nebyla podána", notAssigned: "Zatím nevybráno", notSet: "Zatím nebylo zadáno", downloadModpack: "Stáhnout modpack",
+        statusPending: "Čeká na vyjádření", statusApproved: "Přijat", statusRejected: "Zamítnuto", freeCountry: "Volný", takenCountry: "Obsazeno"
       },
       en: {
-        welcome: "Welcome to Majnr Earth",
-        login: "Log in",
-        signup: "Sign up",
-        email: "Email",
-        password: "Password",
-        forgot: "Forgot password? Reset via email",
-        setNewPw: "Set a new password",
-        newPw: "New password",
-        saveNewPw: "Save new password",
-        navWl: "WhiteList",
-        navCountries: "Countries",
-        navAdminWl: "Admin WL",
-        congrats: "Congratulations! You are accepted to Majnr Earth.",
-        countryLabel: "Country:",
-        ipLabel: "Server IP:",
-        modpackLabel: "Modpack:",
-        modpackUrl: "Modpack link (URL)",
-        wlTitle: "Whitelist Application",
+        welcome: "Welcome to Majnr Earth", login: "Log in", signup: "Sign up", email: "Email", password: "Password",
+        forgot: "Forgot password? Reset via email", setNewPw: "Set a new password", newPw: "New password", saveNewPw: "Save new password",
+        navWl: "WhiteList", navCountries: "Countries", navAdminWl: "Admin WL",
+        congrats: "Congratulations! You are accepted to Majnr Earth.", countryLabel: "Country:", ipLabel: "Server IP:", modpackLabel: "Modpack:",
+        modpackUrl: "Modpack link (URL)", wlTitle: "Whitelist Application",
         wlAlreadySubmitted: "<strong>Application already submitted</strong> – only one WL application is allowed per account (even if rejected).",
-        wlRejectedMsg: "Your Whitelist was unfortunately rejected.",
-        wlClosedBox: "<strong>Closed</strong> – whitelist applications are currently closed.",
-        countriesTitle: "Country selection",
-        countriesOverview: "Countries overview",
-        countrySelect: "Country selection",
-        countryClosed: "Country selection is currently closed.",
-        countryNeedWl: "You can pick a country after your Whitelist application is approved.",
-        saveCountry: "Save country selection",
-        modsTitle: "Mods",
-        modsDesc: "Download the current modpack to connect to Majnr Earth.",
-        ipPanelTitle: "IP",
-        copyIp: "Copy",
-        copied: "Copied",
-        mcNick: "Minecraft username (original)",
-        mcNickShort: "Minecraft username",
-        dcNick: "Discord username",
-        age: "Age",
-        activity: "How often will you be active?",
-        expectations: "What do you expect from the server / why join?",
-        submitWl: "Submit WL application",
-        adminPanel: "Admin WL",
-        refresh: "Refresh",
-        serverSettingsTitle: "WL status, country selection & player info",
-        wlSignup: "WL applications",
-        saveSettings: "Save settings",
-        wlPerm: "Admin permissions",
-        add: "Add",
-        wlApps: "Whitelist Applications",
-        accountSettings: "Settings",
-        languageLabel: "Language",
-        themeLabel: "Theme / lighting (Auto: light 07:00–19:00, dark evening)",
-        themeAuto: "Auto",
-        themeDark: "Dark",
-        themeLight: "Light",
-        myProfile: "My profile",
-        changePw: "Change password",
-        logout: "Log out",
-        notSubmitted: "No WL application submitted yet",
-        notAssigned: "Not selected yet",
-        notSet: "Not set yet",
-        downloadModpack: "Download modpack",
-        statusPending: "Pending review",
-        statusApproved: "Accepted",
-        statusRejected: "Rejected",
-        freeCountry: "Free",
-        takenCountry: "Taken"
+        wlRejectedMsg: "Your Whitelist was unfortunately rejected.", wlClosedBox: "<strong>Closed</strong> – whitelist applications are currently closed.",
+        countriesTitle: "Country selection", countriesOverview: "Countries overview", countrySelect: "Country selection",
+        countryClosed: "Country selection is currently closed.", countryNeedWl: "You can pick a country after your Whitelist application is approved.",
+        modsTitle: "Mods", modsDesc: "Download the current modpack to connect to Majnr Earth.", ipPanelTitle: "IP",
+        copyIp: "Copy", copied: "Copied", mcNick: "Minecraft username (original)", mcNickShort: "Minecraft username", dcNick: "Discord username",
+        age: "Age", activity: "How often will you be active?", expectations: "What do you expect from the server / why join?", submitWl: "Submit WL application",
+        adminPanel: "Admin WL", refresh: "Refresh", serverSettingsTitle: "WL status, country selection & player info",
+        wlSignup: "WL applications", saveSettings: "Save settings", wlPerm: "Admin permissions", add: "Add", wlApps: "Whitelist Applications",
+        accountSettings: "Settings", languageLabel: "Language", themeLabel: "Theme / lighting (Auto: light 07:00–19:00, dark evening)",
+        themeAuto: "Auto", themeDark: "Dark", themeLight: "Light", myProfile: "My profile", changePw: "Change password", logout: "Log out",
+        notSubmitted: "No WL application submitted yet", notAssigned: "Not selected yet", notSet: "Not set yet", downloadModpack: "Download modpack",
+        statusPending: "Pending review", statusApproved: "Accepted", statusRejected: "Rejected", freeCountry: "Free", takenCountry: "Taken"
       }
     };
 
@@ -987,6 +888,7 @@
     let activeNav = "wl";
     let mode = "login";
     let allApplications = [];
+    let allInvites = [];
     let hasSubmittedApplication = false;
     let currentWlOpen = true;
     let currentCountryOpen = false;
@@ -996,7 +898,7 @@
     let currentSessionUserId = "";
     let isCurrentUserAdmin = false;
     let latestMyApp = null;
-    let availableCountries = FALLBACK_COUNTRIES.map((name, idx) => ({ name, area_rank: idx + 1, holder_nick: null }));
+    let availableCountries = FALLBACK_COUNTRIES.slice();
 
     function resolveAutoTheme() {
       const hour = new Date().getHours();
@@ -1036,16 +938,12 @@
         a.target = "_blank";
         a.rel = "noopener noreferrer";
         a.className = "btn";
-        a.style.display = "inline-block";
-        a.style.width = "auto";
-        a.style.marginTop = "0";
-        a.style.textDecoration = "none";
+        a.style.cssText = "display:inline-block;width:auto;margin-top:0;text-decoration:none;";
         a.textContent = dict.downloadModpack;
         return a;
       }
       const p = document.createElement("p");
-      p.style.color = "var(--muted)";
-      p.style.margin = "0";
+      p.style.cssText = "color:var(--muted);margin:0;";
       p.textContent = dict.notSet;
       return p;
     }
@@ -1053,31 +951,77 @@
     function renderModsAndIpPanels() {
       const dict = I18N[currentLang];
       const ipText = currentServerIp || dict.notSet;
-
       document.getElementById("ip-panel-value").textContent = ipText;
-      const wrap = document.getElementById("mods-link-wrap");
-      wrap.replaceChildren(buildModpackNode(dict));
-
+      document.getElementById("mods-link-wrap").replaceChildren(buildModpackNode(dict));
       document.getElementById("public-ip-value").textContent = ipText;
-      const pubWrap = document.getElementById("public-mods-link-wrap");
-      pubWrap.replaceChildren(buildModpackNode(dict));
+      document.getElementById("public-mods-link-wrap").replaceChildren(buildModpackNode(dict));
     }
 
-    function renderCountriesOptions() {
-      const sel = document.getElementById("country-select");
-      const currentVal = latestMyApp?.assigned_country || "";
-      sel.replaceChildren();
-      const placeholder = document.createElement("option");
-      placeholder.value = "";
-      placeholder.textContent = "—";
-      sel.appendChild(placeholder);
-      availableCountries.forEach((c) => {
-        const opt = document.createElement("option");
-        opt.value = c.name;
-        opt.textContent = c.holder_nick && c.name !== currentVal ? `${c.name} (${c.holder_nick})` : c.name;
-        if (c.name === currentVal) opt.selected = true;
-        sel.appendChild(opt);
+    function getOwnerMap() {
+      const map = {};
+      allApplications.forEach((a) => {
+        if (a.wl_status === "approved" && a.assigned_country) {
+          map[a.assigned_country] = { user_id: a.user_id, nick: a.mc_nick };
+        }
       });
+      return map;
+    }
+
+    async function claimCountry(countryName) {
+      if (!currentSessionUserId || !latestMyApp || latestMyApp.wl_status !== "approved" || !currentCountryOpen) return;
+      if (latestMyApp.assigned_country) return showMsg("country-msg", "Už máš pridelený štát.", "error");
+      const ownerMap = getOwnerMap();
+      if (ownerMap[countryName]) return showMsg("country-msg", "Štát je už obsadený.", "error");
+
+      const { error } = await sb.from("applications").update({ assigned_country: countryName }).eq("id", latestMyApp.id);
+      if (error) return showMsg("country-msg", error.message, "error");
+
+      try {
+        await sb.from("countries").update({ holder_nick: latestMyApp.mc_nick }).eq("name", countryName);
+        await sb.from("country_invites").update({ status: "cancelled" }).eq("requester_user_id", currentSessionUserId).eq("status", "pending");
+      } catch (_) {}
+
+      showMsg("country-msg", `Si teraz majiteľom štátu ${countryName}.`, "success");
+      await refreshCountriesAll();
+    }
+
+    async function sendInvite(countryName, ownerUserId) {
+      if (!currentSessionUserId || !latestMyApp || latestMyApp.wl_status !== "approved" || !currentCountryOpen) return;
+      const exists = allInvites.some((i) => i.country_name === countryName && i.requester_user_id === currentSessionUserId && i.status === "pending");
+      if (exists) return showMsg("country-msg", "Žiadosť do tohto štátu už čaká na odpoveď.", "error");
+
+      const { error } = await sb.from("country_invites").insert({
+        country_name: countryName,
+        owner_user_id: ownerUserId,
+        requester_user_id: currentSessionUserId,
+        requester_nick: latestMyApp.mc_nick,
+        status: "pending"
+      });
+      if (error) return showMsg("country-msg", error.message, "error");
+      showMsg("country-msg", `Žiadosť o pripojenie k štátu ${countryName} bola odoslaná.`, "success");
+      await refreshCountriesAll();
+    }
+
+    async function respondInvite(inviteId, requesterUserId, countryName, accept) {
+      if (!currentSessionUserId) return;
+      if (!accept) {
+        const { error } = await sb.from("country_invites").update({ status: "rejected" }).eq("id", inviteId);
+        if (error) return showMsg("country-msg", error.message, "error");
+        await refreshCountriesAll();
+        return;
+      }
+
+      const { error: appErr } = await sb
+        .from("applications")
+        .update({ assigned_country: countryName })
+        .eq("user_id", requesterUserId)
+        .eq("wl_status", "approved");
+      if (appErr) return showMsg("country-msg", appErr.message, "error");
+
+      await sb.from("country_invites").update({ status: "accepted" }).eq("id", inviteId);
+      await sb.from("country_invites").update({ status: "cancelled" }).eq("requester_user_id", requesterUserId).eq("status", "pending");
+      showMsg("country-msg", "Hráč bol prijatý a jeho ostatné žiadosti zmizli.", "success");
+      await refreshCountriesAll();
     }
 
     function renderCountriesOverview() {
@@ -1085,16 +1029,23 @@
       if (!list) return;
       const dict = I18N[currentLang];
       const q = (document.getElementById("country-search")?.value || "").trim().toLowerCase();
+      const regionFilter = document.getElementById("country-region-filter")?.value || "all";
       const filter = document.getElementById("country-filter")?.value || "all";
       const sort = document.getElementById("country-sort")?.value || "rank";
 
+      const canUse = Boolean(currentSessionUserId && latestMyApp && latestMyApp.wl_status === "approved" && currentCountryOpen);
+      const ownerMap = getOwnerMap();
+      const myCountry = latestMyApp?.assigned_country || "";
+
       const rows = availableCountries
         .filter((c) => {
-          const taken = Boolean(c.holder_nick);
+          const owner = ownerMap[c.name];
+          const taken = Boolean(owner || c.holder_nick);
+          if (regionFilter !== "all" && (c.region || "Stred") !== regionFilter) return false;
           if (filter === "free" && taken) return false;
           if (filter === "taken" && !taken) return false;
           if (!q) return true;
-          return (c.name || "").toLowerCase().includes(q) || (c.holder_nick || "").toLowerCase().includes(q);
+          return `${c.name} ${c.region || ""} ${c.description || ""} ${owner?.nick || c.holder_nick || ""}`.toLowerCase().includes(q);
         })
         .sort((a, b) => {
           if (sort === "name_asc") return a.name.localeCompare(b.name, "sk", { sensitivity: "base" });
@@ -1104,14 +1055,56 @@
 
       list.replaceChildren();
       rows.forEach((c) => {
+        const owner = ownerMap[c.name];
+        const holderNick = owner?.nick || c.holder_nick || "";
         const card = document.createElement("div");
         card.className = "country-card";
+
+        const info = document.createElement("div");
         const nameEl = document.createElement("strong");
         nameEl.textContent = c.name;
+        const descEl = document.createElement("div");
+        descEl.className = "country-desc";
+        descEl.textContent = c.description || "";
+        info.append(nameEl, descEl);
+
+        const regBadge = document.createElement("span");
+        regBadge.className = "badge badge-pending";
+        regBadge.textContent = c.region || "Stred";
+
         const holderEl = document.createElement("span");
         holderEl.className = "country-holder";
-        holderEl.textContent = c.holder_nick ? `${dict.takenCountry}: ${c.holder_nick}` : dict.freeCountry;
-        card.append(nameEl, holderEl);
+        holderEl.textContent = holderNick ? `${dict.takenCountry}: ${holderNick}` : dict.freeCountry;
+
+        const actionWrap = document.createElement("div");
+        if (!canUse) {
+          actionWrap.textContent = "—";
+        } else if (!owner && !holderNick && !myCountry) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn-sm";
+          btn.textContent = "Prihlásiť sa (Majiteľ)";
+          btn.addEventListener("click", () => claimCountry(c.name));
+          actionWrap.appendChild(btn);
+        } else if (owner && owner.user_id === currentSessionUserId) {
+          const badge = document.createElement("span");
+          badge.className = "badge badge-approved";
+          badge.textContent = "Tvoj štát";
+          actionWrap.appendChild(badge);
+        } else if (owner && !myCountry) {
+          const pending = allInvites.some((i) => i.country_name === c.name && i.requester_user_id === currentSessionUserId && i.status === "pending");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn-secondary btn-sm";
+          btn.disabled = pending;
+          btn.textContent = pending ? "Žiadosť odoslaná" : "Poslať invite";
+          btn.addEventListener("click", () => sendInvite(c.name, owner.user_id));
+          actionWrap.appendChild(btn);
+        } else {
+          actionWrap.textContent = "—";
+        }
+
+        card.append(info, regBadge, holderEl, actionWrap);
         list.appendChild(card);
       });
     }
@@ -1119,35 +1112,79 @@
     function renderCountriesPanel() {
       const closedBox = document.getElementById("country-closed-box");
       const needWlBox = document.getElementById("country-need-wl-box");
-      const form = document.getElementById("country-select-form");
+      const canUse = Boolean(currentSessionUserId && latestMyApp && latestMyApp.wl_status === "approved" && currentCountryOpen);
 
-      if (!currentCountryOpen) {
-        closedBox.classList.remove("hidden");
-        needWlBox.classList.add("hidden");
-        form.classList.add("hidden");
-      } else {
-        closedBox.classList.add("hidden");
-        if (!latestMyApp || latestMyApp.wl_status !== "approved") {
-          needWlBox.classList.remove("hidden");
-          form.classList.add("hidden");
-        } else {
-          needWlBox.classList.add("hidden");
-          form.classList.remove("hidden");
-          renderCountriesOptions();
-        }
-      }
+      closedBox.classList.toggle("hidden", currentCountryOpen);
+      needWlBox.classList.toggle("hidden", !currentCountryOpen || canUse);
+
+      const incoming = currentSessionUserId ? allInvites.filter((i) => i.owner_user_id === currentSessionUserId && i.status === "pending") : [];
+      const ownerBox = document.getElementById("owner-invites-box");
+      const ownerList = document.getElementById("owner-invites-list");
+      ownerBox.classList.toggle("hidden", incoming.length === 0);
+      ownerList.replaceChildren();
+      incoming.forEach((inv) => {
+        const row = document.createElement("div");
+        row.className = "row";
+        row.style.marginTop = "6px";
+        const span = document.createElement("span");
+        span.textContent = `${inv.requester_nick} → ${inv.country_name}`;
+        const btns = document.createElement("div");
+        btns.className = "actions";
+        btns.style.marginTop = "0";
+        const ok = document.createElement("button");
+        ok.type = "button"; ok.className = "btn btn-sm"; ok.textContent = "Prijať";
+        ok.addEventListener("click", () => respondInvite(inv.id, inv.requester_user_id, inv.country_name, true));
+        const no = document.createElement("button");
+        no.type = "button"; no.className = "btn btn-danger btn-sm"; no.textContent = "Zamietnuť";
+        no.addEventListener("click", () => respondInvite(inv.id, inv.requester_user_id, inv.country_name, false));
+        btns.append(ok, no);
+        row.append(span, btns);
+        ownerList.appendChild(row);
+      });
+
+      const mine = currentSessionUserId ? allInvites.filter((i) => i.requester_user_id === currentSessionUserId && i.status === "pending") : [];
+      const mineBox = document.getElementById("my-invites-box");
+      const mineList = document.getElementById("my-invites-list");
+      mineBox.classList.toggle("hidden", mine.length === 0);
+      mineList.replaceChildren();
+      mine.forEach((inv) => {
+        const d = document.createElement("div");
+        d.style.marginTop = "4px";
+        d.textContent = `${inv.country_name} – čaká na schválenie majiteľom`;
+        mineList.appendChild(d);
+      });
+
       renderCountriesOverview();
     }
 
     async function loadCountriesList() {
       try {
-        const { data, error } = await sb.from("countries").select("name, area_rank, holder_nick").order("area_rank");
+        const { data, error } = await sb.from("countries").select("name, region, area_rank, description, holder_nick").order("area_rank");
         if (!error && Array.isArray(data) && data.length > 0) {
-          availableCountries = data.filter((r) => r.name);
+          availableCountries = data.filter((r) => r.name).map((r) => {
+            const fb = FALLBACK_COUNTRIES.find((f) => f.name === r.name);
+            return {
+              ...r,
+              region: r.region || fb?.region || "Stred",
+              description: r.description || fb?.description || ""
+            };
+          });
         }
       } catch (_) {}
-      renderCountriesOptions();
-      renderCountriesOverview();
+      renderCountriesPanel();
+    }
+
+    async function refreshCountriesAll() {
+      if (currentSessionUserId) {
+        const { data: apps } = await sb.from("applications").select("*");
+        allApplications = apps || [];
+        await loadMyApplication(currentSessionUserId);
+        try {
+          const { data: inv } = await sb.from("country_invites").select("*").order("created_at", { ascending: false });
+          allInvites = inv || [];
+        } catch (_) { allInvites = []; }
+      }
+      await loadCountriesList();
     }
 
     function applyLanguage(lang) {
@@ -1183,8 +1220,10 @@
     });
 
     document.getElementById("country-search").addEventListener("input", renderCountriesOverview);
+    document.getElementById("country-region-filter").addEventListener("change", renderCountriesOverview);
     document.getElementById("country-filter").addEventListener("change", renderCountriesOverview);
     document.getElementById("country-sort").addEventListener("change", renderCountriesOverview);
+    document.getElementById("refresh-countries-btn").addEventListener("click", refreshCountriesAll);
 
     applyTheme(themeMode);
     setInterval(() => {
@@ -1364,18 +1403,6 @@
 
     document.getElementById("copy-ip-btn").addEventListener("click", () => copyServerIp("ip-copy-msg"));
     document.getElementById("public-copy-ip-btn").addEventListener("click", () => copyServerIp("public-ip-copy-msg"));
-
-    document.getElementById("country-select-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!latestMyApp || latestMyApp.wl_status !== "approved" || !currentCountryOpen) return;
-      const chosen = document.getElementById("country-select").value;
-      if (!chosen) return;
-      const { error } = await sb.from("applications").update({ assigned_country: chosen }).eq("id", latestMyApp.id);
-      if (error) return showMsg("country-msg", error.message, "error");
-      showMsg("country-msg", "OK", "success");
-      await loadMyApplication(currentSessionUserId);
-      await loadCountriesList();
-    });
 
     document.getElementById("wl-form").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -1646,7 +1673,7 @@
         head.alt = a.mc_nick;
         bindHeadFallback(head);
         const title = document.createElement("strong");
-        title.textContent = a.mc_nick;
+        title.textContent = `${a.mc_nick}${a.assigned_country ? ` (${a.assigned_country})` : ""}`;
         left.append(head, title);
 
         const badge = document.createElement("span");
@@ -1699,6 +1726,7 @@
       if (error) return;
       allApplications = data || [];
       renderApplications();
+      renderCountriesPanel();
     }
 
     async function updateStatus(id, wl_status) {
@@ -1725,6 +1753,8 @@
       if (!session) {
         hasSubmittedApplication = false;
         latestMyApp = null;
+        allApplications = [];
+        allInvites = [];
         currentUserEmail = "";
         currentSessionUserId = "";
         isCurrentUserAdmin = false;
@@ -1740,8 +1770,17 @@
       document.getElementById("auth-section").classList.add("hidden");
       document.getElementById("app-section").classList.remove("hidden");
       setActiveNav(activeNav);
+
+      const { data: apps } = await sb.from("applications").select("*");
+      allApplications = apps || [];
+      try {
+        const { data: inv } = await sb.from("country_invites").select("*").order("created_at", { ascending: false });
+        allInvites = inv || [];
+      } catch (_) { allInvites = []; }
+
       await loadMyApplication(session.user.id);
       await checkAdminAndLoad(currentUserEmail);
+      renderCountriesPanel();
     }
 
     sb.auth.onAuthStateChange((event) => {
