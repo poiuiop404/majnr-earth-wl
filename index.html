@@ -456,7 +456,7 @@
     <div id="app-section" class="app-layout hidden">
       <nav class="side-nav" aria-label="Navigation">
         <div class="side-nav-title">Majnr Earth</div>
-        <button type="button" class="nav-btn active" data-nav="wl" data-i18n="navWl">WL</button>
+        <button type="button" class="nav-btn active" data-nav="wl" data-i18n="navWl">WhiteList</button>
         <button type="button" class="nav-btn" data-nav="countries" data-i18n="navCountries">Štáty</button>
         <button type="button" class="nav-btn" data-nav="mods" data-i18n="navMods">Mody</button>
         <button type="button" class="nav-btn" data-nav="ip" data-i18n="navIp">IP</button>
@@ -464,7 +464,7 @@
       </nav>
 
       <div class="main-pane">
-        <!-- PANEL: WL -->
+        <!-- PANEL: WHITELIST -->
         <div id="panel-wl">
           <div id="my-status-card" class="card hidden">
             <div class="row">
@@ -488,9 +488,13 @@
             <div id="approved-info" class="info-box hidden">
               <p style="margin:0 0 8px;"><strong data-i18n="congrats">Gratulujeme! Si prijatý na server Majnr Earth.</strong></p>
               <p style="margin:4px 0;"><strong data-i18n="countryLabel">Štát:</strong> <span id="display-country"></span></p>
-              <p style="margin:4px 0;"><strong data-i18n="ipLabel">IP adresa servera:</strong> <span id="display-ip"></span></p>
+              <div class="row" style="margin:6px 0; justify-content:flex-start; gap:8px;">
+                <span><strong data-i18n="ipLabel">IP adresa servera:</strong> <span id="display-ip"></span></span>
+                <button id="copy-ip-inline-btn" type="button" class="btn btn-secondary btn-sm" data-i18n="copyIp">Kopírovať</button>
+              </div>
               <p style="margin:4px 0;"><strong data-i18n="modpackLabel">Modpack:</strong> <span id="display-modpack"></span></p>
             </div>
+            <div id="wl-status-msg" class="msg"></div>
           </div>
 
           <div id="wl-closed-card" class="card hidden">
@@ -614,7 +618,7 @@
                 <option value="all">Všetky stavy</option>
                 <option value="pending">Čaká na vyjadrenie</option>
                 <option value="approved">Prijatý</option>
-                <option value="rejected">Zamietnuté</option>
+                <option value="rejected">Zamietnutý</option>
               </select>
               <select id="admin-sort" style="flex:1; min-width:170px;">
                 <option value="date_desc">Dátum (najnovšie)</option>
@@ -723,7 +727,7 @@
         setNewPw: "Nastav si nové heslo",
         newPw: "Nové heslo",
         saveNewPw: "Uložiť nové heslo",
-        navWl: "WL",
+        navWl: "WhiteList",
         navCountries: "Štáty",
         navMods: "Mody",
         navIp: "IP",
@@ -789,7 +793,7 @@
         setNewPw: "Nastav si nové heslo",
         newPw: "Nové heslo",
         saveNewPw: "Uložit nové heslo",
-        navWl: "WL",
+        navWl: "WhiteList",
         navCountries: "Státy",
         navMods: "Módy",
         navIp: "IP",
@@ -855,7 +859,7 @@
         setNewPw: "Set a new password",
         newPw: "New password",
         saveNewPw: "Save new password",
-        navWl: "WL",
+        navWl: "WhiteList",
         navCountries: "Countries",
         navMods: "Mods",
         navIp: "IP",
@@ -1241,6 +1245,14 @@
       try {
         await navigator.clipboard.writeText(currentServerIp);
         showMsg("ip-copy-msg", I18N[currentLang].copied, "success");
+      } catch (_) {}
+    });
+
+    document.getElementById("copy-ip-inline-btn").addEventListener("click", async () => {
+      if (!currentServerIp) return;
+      try {
+        await navigator.clipboard.writeText(currentServerIp);
+        showMsg("wl-status-msg", I18N[currentLang].copied, "success");
       } catch (_) {}
     });
 
